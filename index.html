@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a2e1d">
+<title>披薩廚房</title>
+<meta name="claude:search" content="A Traditional Chinese kitchen training game for phones about making pizzas, focaccias and baked cheese rice. In 教學 the recipe card sits above a station laid out like the real topping counter and the next ingredient glows; 練習 has no recipe but offers hints; selling mode brings tables of one to five dishes, a two-layer conveyor oven and a score summary every five minutes. Includes a compact 食譜本 recipe book.">
+<meta name="description" content="披薩廚房出餐練習：照順序做披薩、佛卡和焗烤。">
+<meta name="apple-mobile-web-app-title" content="披薩廚房">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+:root{
+  color-scheme: light;
+  --bg:#fbf4ea; --panel:#fff; --ink:#2b2420; --muted:#7a6f66; --hair:#eadfd2;
+  --brand:#7a2e1d; --brand2:#a5432a; --brand-soft:#f7e3dc;
+  --ok:#2e8b57; --ok-soft:#e2f4ea; --bad:#c9383a; --bad-soft:#fde6e6;
+  --gold:#e8a317; --gold-soft:#fff2cf;
+  --r:18px; --shadow:0 6px 18px rgba(60,30,10,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","PingFang TC","Noto Sans TC",sans-serif;
+  overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+
+/* top bar */
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 4px 10px rgba(60,30,10,.08)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));
+  background:var(--brand);color:#fff}
+.top .money{font-weight:800;font-size:20px;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.top .served{font-size:14px;opacity:.9;white-space:nowrap}
+.top .sp{flex:1}
+.tbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;padding:9px 12px;font-weight:700;font-size:15px;min-height:44px}
+.tbtn:active{background:rgba(255,255,255,.3)}
+
+/* title */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 20px;text-align:center}
+.hero h1{margin:0;font-size:34px;color:var(--brand);line-height:1.15}
+.hero h1 small{display:block;font-size:20px;color:var(--muted);font-weight:600;margin-top:4px}
+.hero p{margin:0;color:var(--muted);max-width:360px}
+.big{display:block;width:min(100%,360px);border:0;border-radius:16px;padding:16px 18px;font-size:19px;font-weight:800;min-height:60px;box-shadow:var(--shadow)}
+.big.primary{background:var(--brand);color:#fff}
+.big.secondary{background:#fff;color:var(--brand);border:2px solid var(--brand-soft)}
+.big:active{transform:scale(.98)}
+.askbox{width:min(100%,420px);background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.askbox b{font-size:18px;color:var(--ink)}
+.askbox small{color:var(--muted)}
+.askrow{display:flex;gap:8px;margin-top:6px}
+.askrow .big{width:auto;flex:1;font-size:16px;padding:12px 10px}
+[hidden]{display:none!important}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mode{text-align:left;background:var(--brand-soft);border:2px solid transparent;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.mode .ttl{font-size:17px;font-weight:800;color:var(--ink)}
+.mode small{font-size:13px;color:var(--muted);line-height:1.35}
+.mode em{font-style:normal;font-size:12px;font-weight:800;color:var(--brand);margin-top:auto}
+.mode.play{grid-column:1/-1;background:linear-gradient(135deg,#d9583b,#ef7d4f);min-height:0}
+.mode.play .ttl,.mode.play small{color:#fff}
+.mode:active{transform:scale(.98)}
+.pbar{padding:8px 12px;background:#f3ece2;border-bottom:1px solid var(--hair);display:flex;flex-direction:column;gap:6px}
+.ptools{display:flex;gap:6px;align-items:center}
+.ptools select{flex:1;min-width:0;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--hair);background:#fff;padding:0 8px;font-weight:700}
+.ptools .minibtn{flex:0 0 auto;padding:8px 10px}
+.traincard{max-height:200px;overflow:auto;border-radius:14px;position:relative}
+.traincard .recipe .rh{font-size:16px;padding:7px 12px}
+.traincard .recipe li{padding:5px 4px;font-size:14px}
+.traincard .recipe .rf{padding:5px;font-size:13px}
+.cell.guide{background:#ffe9a8!important;border-color:#f0b400!important;animation:glow 1.1s infinite;position:relative;z-index:2}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(240,180,0,.6)}50%{box-shadow:0 0 0 7px rgba(240,180,0,0)}}
+.donesub{color:var(--muted);margin-bottom:10px}
+.check{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);padding:8px}
+.check input{width:24px;height:24px;accent-color:var(--brand)}
+
+/* counter scene */
+.scene{display:flex;align-items:flex-end;gap:10px;padding:8px 12px 0;background:linear-gradient(#f3e2cf,#ecd5bb);border-bottom:8px solid #b77a4b;min-height:112px;position:relative;overflow:hidden}
+.cust{width:60px;flex:0 0 60px;transition:transform .5s ease, opacity .5s}
+.cust.out{transform:translateX(-140%);opacity:0}
+.cust.in{animation:walkin .6s ease-out}
+@keyframes walkin{from{transform:translateX(160%)}to{transform:none}}
+.bubble{flex:1;background:#fff;border-radius:16px;padding:8px 10px;margin-bottom:10px;box-shadow:var(--shadow);position:relative;display:flex;gap:10px;align-items:center;min-height:84px}
+.bubble:before{content:"";position:absolute;left:-10px;bottom:22px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.bubble{flex-direction:column;align-items:stretch;gap:4px;min-width:0;max-height:210px;overflow-y:auto}
+.trow{display:flex;align-items:center;gap:6px;min-width:0}
+.trow + .trow{border-top:1px dashed var(--hair);padding-top:4px}
+.tlabel{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:44px}
+.trow.cur .tlabel{color:var(--brand)}
+.tlabel i{font-style:normal;font-size:10px;background:var(--bad);color:#fff;border-radius:6px;padding:1px 4px;margin-top:2px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:2px;min-width:0}   /* up to 5 dishes a table: wrap instead of hiding them */
+.chip{display:flex;flex-direction:column;justify-content:center;flex:0 0 auto;max-width:150px;border:2px solid var(--hair);background:#fff;border-radius:10px;padding:3px 8px;text-align:left;min-height:42px;line-height:1.15}
+.chip b{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip em{font-style:normal;font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.chip.todo{border-style:dashed}
+.chip.doing{background:#fff7d6;border-color:#e9b949}.chip.doing em{color:#9a6b00}
+.chip.cook{background:#f2ece6;border-color:#e2d3c4;opacity:.7}.chip.cook em{color:#c2410c}
+.chip.sel{border-color:var(--brand);border-style:solid;box-shadow:0 0 0 2px var(--brand-soft);opacity:1}
+.chip.sel b{color:var(--brand)}
+.tno{font-style:normal;font-size:11px;background:var(--brand);color:#fff;border-radius:6px;padding:0 4px;margin-right:4px;vertical-align:2px}
+.money.bump{animation:pop .5s}
+.clock{font-weight:800;font-size:16px;background:rgba(255,255,255,.15);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.clock.low{background:#fff;color:var(--bad);animation:pop .6s infinite alternate}
+.tips{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.tips li{display:flex;gap:10px;align-items:flex-start;background:#fbf4ea;border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.45}
+.tips li b{color:#7a2e1d}
+.tips .ic{font-size:22px;line-height:1.2;flex:0 0 auto}
+.cheer{font-size:24px;font-weight:800;color:#d2552c;margin:4px 0 12px;text-align:center}
+.endstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.endstats div{background:var(--brand-soft);border-radius:14px;padding:10px}
+.endstats b{display:block;font-size:24px;color:var(--brand)}
+.endstats .wide{grid-column:span 2;background:var(--gold-soft)}
+.endstats small{display:block;font-size:11px;color:#777}
+.bubble .say{font-size:13px;color:var(--muted)}
+.bubble .zh{font-size:22px;font-weight:800;color:var(--brand);line-height:1.15}
+.bubble .vi{font-size:15px;font-weight:600}
+.bubble .price{font-size:13px;color:var(--gold);font-weight:800}
+
+/* work area */
+.work{display:flex;align-items:center;padding:8px 12px 2px;gap:12px}
+.side{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.stepbadge{background:var(--brand-soft);color:var(--brand);font-weight:800;border-radius:999px;padding:5px 12px;font-size:15px}
+.minibtn{border:2px solid var(--brand-soft);background:#fff;color:var(--brand);font-weight:700;border-radius:12px;padding:8px 12px;min-height:44px;font-size:15px}
+.dishwrap{width:min(44vw,200px);flex:0 0 auto;aspect-ratio:1;position:relative}
+.dishwrap svg{width:100%;height:100%;display:block}
+.dishwrap.placing{cursor:pointer;border-radius:50%;box-shadow:0 0 0 4px var(--ok-soft),0 0 0 6px var(--ok);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px var(--ok-soft),0 0 0 9px rgba(46,139,87,.35)}}
+.dishwrap.incook svg{opacity:.35;filter:grayscale(.4)}
+.ovenlabel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#b0420f;text-align:center;pointer-events:none;white-space:pre-line}
+.ovenlabel.on{display:flex}
+.lastmsg{min-height:58px;font-size:15px;color:var(--muted)}
+.lastmsg b{color:var(--ok)}
+
+/* prep station, laid out like the real counter */
+.gridhead{padding:2px 14px 6px;font-size:14px;color:var(--muted);font-weight:700}
+.grid{display:flex;flex-direction:column;gap:10px;padding:8px 8px 28px}
+.panel{border-radius:16px;padding:8px;border:3px solid #9aa4ab;background:#dde3e8}
+.panel h4,.oven h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:6px;color:#3a4650}
+.panel h4 span,.oven h4 span{font-weight:700;color:var(--brand)}
+.cells{display:grid;gap:6px}
+.cell{background:#fff;border:2px solid #c9d1d7;border-radius:12px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:94px;min-width:0}
+.cell svg{width:46px;height:46px;flex:0 0 auto}
+.cell b{font-size:12.5px;line-height:1.12;text-align:center}
+.cell small{font-size:12px;color:var(--brand);font-weight:700;line-height:1.1;text-align:center}
+.cell.tall svg{width:58px;height:58px}
+.cell.tall b{font-size:14px}
+.cell.empty{background:repeating-linear-gradient(45deg,#eef3f7 0 8px,#e2e9ef 8px 16px);color:var(--muted);font-size:12px;border-style:dashed;text-align:center}
+.cell:active,.lane:active{transform:scale(.96)}
+.fridge{background:#d7ebf8;border-color:#7fa6c4}
+.fridge h4{color:#2f5f86}
+.fridge .cell{border-color:#a9c8de}
+.tools{background:#f3e5d3;border-color:#c9a77d}
+.extra{background:#f6efe4;border-color:#d8c6ad;border-style:dashed}
+.good{animation:good .4s}
+.badb{animation:shake .4s;border-color:var(--bad)!important;background:var(--bad-soft)!important}
+@keyframes good{50%{background:var(--ok-soft);border-color:var(--ok)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pair{display:grid;grid-template-columns:5fr 2.1fr;gap:6px;align-items:stretch}
+.pair>div{display:flex;flex-direction:column;gap:6px}
+.pair .panel{padding:5px;flex:1}
+.pair .cells{gap:4px}
+.pair .cell{min-height:78px;padding:3px 1px 4px;border-radius:10px}
+.pair .cell svg{width:34px;height:34px}
+.pair .cell b{font-size:10.5px}
+.pair .cell small{font-size:11px}
+.pair .cell.tall svg{width:44px;height:44px}
+.pair .cell.tall b{font-size:12px}
+.pair h4{font-size:12px;margin-bottom:4px}
+
+/* conveyor oven */
+.oven{background:linear-gradient(#d6dce0,#aab3ba);border:3px solid #6f7a83;border-radius:16px;padding:8px;box-shadow:inset 0 2px 0 #f2f5f7}
+.lane{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:12px;margin-top:6px;padding:0 12px;overflow:hidden;
+  background:linear-gradient(#333,#121212);color:#fff;text-align:left}
+.lane:before{content:"";position:absolute;left:0;right:0;bottom:5px;height:7px;background:repeating-linear-gradient(90deg,#666 0 10px,#383838 10px 20px);animation:belt .8s linear infinite}
+.lane:after{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(#ff7a2f,transparent);opacity:.75}
+.lane.hot{box-shadow:0 0 0 3px #ff9a3c inset}
+.lane.hot:after{height:30px;opacity:1}
+@keyframes belt{to{background-position:20px 0}}
+.lane .tag{position:relative;z-index:1;background:#e2552c;border-radius:8px;padding:2px 9px;font-size:22px;font-weight:900}
+.lane .txt{position:relative;z-index:1;flex:1;line-height:1.15}
+.lane .txt b{font-size:16px}
+.lane .txt small{color:#ffd9b0;font-weight:700}
+.lane .arrow{position:relative;z-index:1;font-size:12px;color:#bbb;white-space:nowrap}
+.lane[data-id=ovenDown]:before{animation-duration:2.2s}
+.lane.ih{min-height:84px;background:radial-gradient(circle at 50% 55%,#3a2a24 0 30px,#e2552c 31px 34px,#1f2326 35px)}
+.lane.ih:before,.lane.ih:after{display:none}
+.lane .ride{position:absolute;top:3px;width:56px;height:56px;z-index:2;transition:left .2s linear}
+.lane.ih .ride{top:12px}
+.lane .ride svg{width:100%;height:100%}
+.lane .ride .tm{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);background:#fff;color:#b0420f;font-size:11px;font-weight:900;border-radius:6px;padding:0 4px;white-space:nowrap}
+
+/* layers */
+.pop{animation:pop .45s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.5) translateY(-20px)}to{opacity:1;transform:none}}
+.grow{animation:grow .8s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes grow{from{transform:scale(.05);opacity:.6}to{transform:none;opacity:1}}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(40,20,10,.55);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 6px;font-size:22px}
+.sheet .row{display:flex;gap:8px;margin-top:12px}
+.sheet .row .big{width:auto;flex:1;font-size:17px}
+.errbox{background:var(--bad-soft);border-radius:14px;padding:12px;margin-top:8px}
+.errbox .lbl{font-size:13px;color:var(--muted)}
+.errbox .pick{display:flex;align-items:center;gap:10px;margin-top:6px}
+.errbox svg,.okbox svg{width:48px;height:48px;flex:0 0 48px}
+.okbox{background:var(--ok-soft);border-radius:14px;padding:12px;margin-top:8px}
+.center{text-align:center}
+.okpics{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.okpics div{width:120px;display:flex;flex-direction:column;align-items:center;font-weight:700}
+.okpics svg{width:110px;height:110px}
+.earn{font-size:36px;font-weight:900;color:var(--gold);animation:pop .5s}
+
+/* tutorial */
+.tut .stage{position:relative;width:min(70vw,260px);aspect-ratio:1;margin:6px auto 0}
+.tut .stage svg.dish{width:100%;height:100%}
+.tut .fly{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;opacity:0;pointer-events:none;
+  background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:6px}
+.tut .fly svg{width:100%;height:100%}
+.tut .fly.go{animation:fly .6s ease-in both}
+@keyframes fly{0%{opacity:0;transform:translateY(150px) scale(.8)}30%{opacity:1;transform:translateY(110px) scale(1)}100%{opacity:0;transform:translateY(0) scale(.5)}}
+.tut .cap{display:flex;gap:10px;align-items:center;background:var(--brand-soft);border-radius:14px;padding:10px;margin-top:8px;min-height:84px}
+.tut .cap svg{width:56px;height:56px;flex:0 0 56px;background:#fff;border-radius:12px}
+.tut .cap .n{font-size:13px;color:var(--brand);font-weight:800}
+.tut .cap .t{font-size:18px;font-weight:800;line-height:1.2}
+.tut .cap .note{font-size:14px;color:#5b4f47}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--hair)}
+.dots i.on{background:var(--brand)}
+.ctrl{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.ctrl button{min-width:56px;min-height:52px;border-radius:14px;border:2px solid var(--brand-soft);background:#fff;font-size:20px;font-weight:800;color:var(--brand)}
+.ctrl button.wide{flex:1;font-size:16px}
+
+/* menu */
+.menu{padding:10px 12px 30px}
+.menu h3{margin:16px 4px 8px;color:var(--brand)}
+.card{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(60,30,10,.06)}
+.card svg{width:76px;height:76px;flex:0 0 76px}
+.card .info{flex:1;min-width:0}
+.card .info b{font-size:18px;color:var(--brand)}
+.card .info div{font-size:14px}
+.card .info small{color:var(--muted)}
+.card .acts{display:flex;flex-direction:column;gap:6px}
+.card .acts button{min-height:44px;border-radius:12px;border:0;padding:6px 10px;font-weight:700;font-size:14px}
+.card .acts .a1{background:var(--brand);color:#fff}
+.card .acts .a2{background:var(--brand-soft);color:var(--brand)}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:6px 12px 30px;align-items:start}
+.app.wide{max-width:1240px}
+.book h3{grid-column:1/-1;margin:14px 0 0;font-size:18px;color:#1f4e61;display:flex;align-items:center;gap:8px}
+.book h3:after{content:"";flex:1;height:1px;background:var(--hair)}
+.recipe{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--hair);box-shadow:0 2px 8px rgba(30,50,60,.1)}
+.recipe .rh{font-weight:900;font-size:17px;padding:8px 14px;background:#1f4e61;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.recipe .rh small{font-weight:700;font-size:12px;background:rgba(255,255,255,.18);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.recipe .rv{font-size:12px;font-weight:600;opacity:.8;display:block}
+.recipe ol{margin:0;padding:6px 12px;list-style:none}
+.recipe li{padding:6px 2px;border-bottom:1px dashed var(--hair);font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.recipe li:last-child{border-bottom:0}
+.recipe li > span:first-child{font-weight:800;white-space:nowrap}
+.recipe li > span:last-child{color:var(--muted);text-align:right}
+.recipe .tag{font-size:11px;font-weight:800;white-space:nowrap;margin-left:4px}
+.recipe .tag.fix{color:#2e8b57}.recipe .tag.cnt{color:#d9480f}
+.recipe li.ract{justify-content:center;color:#c2410c;font-weight:800;background:#fde8dc;border-radius:8px;border-bottom:0;margin:4px 0}
+.recipe li.done{opacity:.4;text-decoration:line-through}
+.recipe li.now{background:#fff3c4;box-shadow:inset 3px 0 0 #f0b400;border-radius:6px}
+.recipe .rf{background:#f6ef7d;text-align:center;font-weight:800;padding:6px;font-size:14px;line-height:1.45}
+.recipe .how{display:block;font-size:12px;color:#7a5b00}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.toast.bad{background:var(--bad)}
+.lastmsg .err{color:var(--bad);font-weight:700}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<!-- Shared SVG patterns (kept rendered so every dish picture can use them) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#1d1d1d"/>
+      <path d="M0 0H10M0 0V10" stroke="#4a4a4a" stroke-width="1.6"/>
+    </pattern>
+    <radialGradient id="bakeGrad">
+      <stop offset="0" stop-color="#b0641e" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#b0641e" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#8a4a14" stop-opacity=".55"/>
+    </radialGradient>
+    <radialGradient id="crustGrad">
+      <stop offset=".75" stop-color="#f1d3a0"/>
+      <stop offset="1" stop-color="#d9a560"/>
+    </radialGradient>
+    <radialGradient id="doughGrad">
+      <stop offset=".7" stop-color="#f7ead0"/>
+      <stop offset="1" stop-color="#ead5ad"/>
+    </radialGradient>
+    <linearGradient id="wood" x1="0" x2="1">
+      <stop offset="0" stop-color="#c8955b"/><stop offset="1" stop-color="#b07a42"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- TITLE -->
+  <section class="screen on" id="sTitle">
+    <div class="hero">
+      <div id="heroPic" style="width:200px;height:200px"></div>
+      <h1>披薩廚房<small>出餐練習</small></h1>
+      <div class="askbox">
+        <b>營業前需要先練習嗎？</b>
+        <small>營業時不會有步驟提示。</small>
+        <div class="modes">
+          <button class="mode" id="btnTrain"><span class="ttl">📘 教學</span><small>食譜顯示在上方，下一個要拿的食材會亮黃燈，跟著做就好。</small><em id="trainProg"></em></button>
+          <button class="mode" id="btnPractice"><span class="ttl">📋 練習</span><small>不看食譜自己做，不計時。卡住可以按「💡 提示」。</small></button>
+          <button class="mode play" id="btnStart"><span class="ttl">▶ 不用練習，開始營業</span><small>客人陸續來點單，一桌 1–5 道 · 每 5 分鐘結算一次分數。</small></button>
+        </div>
+      </div>
+      <button class="big secondary" id="btnRecipe">📒 食譜本</button>
+      <p id="titleStats"></p>
+      <p id="saveNote" style="font-size:13px">分數儲存在這台裝置</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="sGame">
+   <div class="stick">
+    <div class="top">
+      <button class="tbtn" id="btnHome" aria-label="回主選單">☰</button>
+      <span class="money" id="money">⭐ 0</span>
+      <span class="served" id="served"></span>
+      <span class="clock" id="clock"></span>
+      <span class="sp"></span>
+      <button class="tbtn" id="btnMenu2" aria-label="食譜本">📒</button>
+    </div>
+    <div class="pbar" id="pbar" hidden>
+      <div class="ptools"><select id="dishSel" aria-label="選擇菜色"></select><button class="minibtn" id="btnHint">💡 提示</button><button class="minibtn" id="btnCard">📄 食譜</button></div>
+      <div class="traincard" id="trainCard"></div>
+    </div>
+    <div class="scene">
+      <div class="cust" id="cust"></div>
+      <div class="bubble" id="bubble"></div>
+    </div>
+    <div class="work">
+      <div class="dishwrap" id="dishWrap"><div id="dish"></div><div class="ovenlabel" id="ovenLabel"></div></div>
+      <div class="side">
+        <span class="stepbadge" id="stepBadge">步驟 1/6</span>
+        <div class="lastmsg" id="lastMsg"></div>
+        <button class="minibtn" id="btnTut">🎬 看教學動畫</button>
+      </div>
+    </div>
+    <div class="gridhead" id="gridHead">選擇下一個食材／工具 ↓</div>
+   </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- RECIPE BOOK (食譜): read-only, to look up a dish you forgot -->
+  <section class="screen" id="sRecipe">
+    <div class="top">
+      <button class="tbtn" id="btnRecipeBack">← 返回</button>
+      <span class="sp"></span>
+      <b>📒 食譜本</b>
+      <span class="sp"></span>
+    </div>
+    <div class="book" id="recipeList"></div>
+  </section>
+</div>
+
+<!-- 教學 / 練習 finished -->
+<div class="ov" id="ovDone"><div class="sheet">
+  <h2 id="doneTitle"></h2><div class="donesub" id="doneSub"></div>
+  <div id="doneCard"></div>
+  <div class="row" id="doneBtns"></div>
+</div></div>
+<!-- recipe while practising -->
+<div class="ov" id="ovCard"><div class="sheet">
+  <div id="cardBody"></div>
+  <div class="row"><button class="big primary" id="cardClose">關閉</button></div>
+</div></div>
+
+<!-- tutorial sheet -->
+<div class="ov tut" id="ovTut"><div class="sheet">
+  <div style="display:flex;align-items:center;gap:8px">
+    <h2 style="flex:1" id="tutTitle"></h2>
+    <button class="minibtn" id="tutClose" aria-label="關閉">✕</button>
+  </div>
+  <div class="stage"><div id="tutDish"></div><div class="fly" id="tutFly"></div></div>
+  <div class="cap" id="tutCap"></div>
+  <div class="dots" id="tutDots"></div>
+  <div class="ctrl">
+    <button id="tutRe" title="從頭看">⟲</button>
+    <button id="tutPrev" title="上一步">◀</button>
+    <button id="tutPlay" title="暫停／播放">⏸</button>
+    <button id="tutNext" title="下一步">▶</button>
+  </div>
+  <div class="row"><button class="big primary" id="tutSkip">略過，自己做 ➜</button></div>
+</div></div>
+
+<!-- tips before selling -->
+<div class="ov" id="ovTips"><div class="sheet">
+  <h2>⚠️ 注意</h2>
+  <ul class="tips">
+    <li><span class="ic">🔥</span><span>先做<b>焗烤</b>：烤得比較久，請優先放<b>下層烤箱</b>的餐點（5:30）。</span></li>
+    <li><span class="ic">🍽️</span><span>同一桌的餐點，盡量<b>一起出餐</b>。</span></li>
+    <li><span class="ic">🧀</span><span><b>P起司</b>：先放<b>馬自拉片</b>，再撒<b>起司條</b>。</span></li>
+  </ul>
+  <div class="cheer">💪 加油！</div>
+  <div class="row"><button class="big secondary" id="tipsBack">返回</button><button class="big primary" id="tipsGo">▶ 開始營業</button></div>
+</div></div>
+
+<!-- 5-minute report -->
+<div class="ov" id="ovEnd"><div class="sheet center">
+  <h2 id="endTitle">⏰ 5 分鐘結算</h2>
+  <div class="endstats" id="endStats"></div>
+  <div class="row"><button class="big secondary" id="endHome">🏠 休息</button><button class="big primary" id="endAgain">▶ 繼續營業</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   1. DATA (config objects) — change these to rebalance the game
+   ========================================================= */
+
+// Every button the player can tap. vi = Vietnamese name, zh = name on the recipe card.
+const ING = {
+  tray:{vi:'Khay lưới',zh:'鐵網'},
+  crust:{vi:'Đế pizza',zh:'油烤披薩皮'},
+  pdough:{vi:'Bột pizza nhỏ',zh:'披薩麵糰'},
+  fdough:{vi:'Bột 佛卡 (85g)',zh:'佛卡'},
+  sauce:{vi:'Sốt pizza',zh:'Pizza醬'},
+  cheese:{vi:'Phô mai sợi',zh:'起司條'},
+  mozz:{vi:'Mozzarella lát',zh:'馬自拉片'},
+  basil:{vi:'Húng quế',zh:'九層塔'},
+  oil:{vi:'Dầu ô liu',zh:'橄欖油'},
+  pineapple:{vi:'Dứa',zh:'鳳梨'},
+  bacon:{vi:'Thịt xông khói',zh:'培根'},
+  sausage:{vi:'Xúc xích cay',zh:'辣腸'},
+  mascarpone:{vi:'Mascarpone',zh:'卡波乳酪'},
+  whitebait:{vi:'Cá cơm trắng',zh:'魩仔魚'},
+  cheesePowder:{vi:'Phô mai bột',zh:'起司粉'},
+  pesto:{vi:'Sốt pesto',zh:'青醬'},
+  honey:{vi:'Mật ong',zh:'蜂蜜'},
+  rapeflower:{vi:'Hoa cải',zh:'油菜花'},
+  saltpepper:{vi:'Bột tiêu',zh:'胡椒粉'},
+  egg:{vi:'Trứng lòng đào',zh:'半熟蛋'},
+  parsley:{vi:'Mùi tây',zh:'洋香菜'},
+  garlicButter:{vi:'Bơ tỏi',zh:'蒜奶油'},
+  score:{vi:'Vạch 3 đường',zh:'D匙畫3橫'},
+  ricePlate:{vi:'Đĩa cơm trắng',zh:'白飯盤'},
+  rice:{vi:'Cơm trắng',zh:'白飯'},
+  shapeRound:{vi:'Vun tròn, để tơi',zh:'周邊呈圓形'},
+  press:{vi:'Nén chặt cơm',zh:'壓緊'},
+  gratinDish:{vi:'Khay nướng',zh:'焗烤盤'},
+  turmericRice:{vi:'Cơm nghệ',zh:'薑黃飯'},
+  penne:{vi:'Nui ống',zh:'斜管麵'},
+  whiteSauce:{vi:'Sốt trắng',zh:'白醬'},
+  meatSauce:{vi:'Sốt thịt bằm',zh:'肉醬'},
+  chicken:{vi:'Gà nướng sẵn',zh:'預烤雞肉塊'},
+  mentaiko:{vi:'Sốt kem trứng cá',zh:'明太子奶油醬'},
+  shrimp:{vi:'Tôm chiên',zh:'蝦球'},
+  gMeat:{vi:'Cơm nướng thịt (làm sẵn)',zh:'D肉'},
+  gChick:{vi:'Cơm nướng gà (làm sẵn)',zh:'D雞'},
+  gShrimp:{vi:'Nui tôm chiên (làm sẵn)',zh:'炸蝦'},
+  pasta:{vi:'Mì Ý',zh:'義大利麵'},
+  milkSauce:{vi:'Sốt kem rau',zh:'牛奶野菜醬'},
+  stock:{vi:'Nước dùng',zh:'高湯'},
+  lemon:{vi:'Nước cốt chanh',zh:'檸檬汁'},
+  ih:{vi:'Bếp từ IH',zh:'IH 電磁爐'},
+  ovenUp:{vi:'Lò tầng trên',zh:'烤箱上層'},
+  ovenDown:{vi:'Lò tầng dưới',zh:'烤箱下層'},
+};
+
+// Panels of the station. A cell is [ingredient id, rows it spans]; '-' = reserve, not tappable.
+const COUNTER = {title:'台面', zh:'', cls:'counter', cols:5,
+  cells:[['whiteSauce'],['whitebait'],['mascarpone'],['pineapple'],['cheese',2],
+         ['sausage'],['bacon'],['mozz'],['sauce']]};
+const SIDE = {title:'旁邊盒子', zh:'', cls:'counter', cols:2,
+  cells:[['basil'],['cheesePowder'],['oil'],['garlicButter']]};   // same places as the drawing
+const EXTRA = {title:'上層架', zh:'', cls:'extra', cols:4,
+  cells:[['pesto'],['parsley'],['egg'],['rapeflower']]};
+const TOOLS = {title:'工具・餅皮', zh:'', cls:'tools', cols:3,
+  cells:[['tray'],['crust'],['score']]};
+const FRIDGE = {title:'冰箱', zh:'', cls:'fridge', cols:3,
+  cells:[['fdough'],['-'],['gShrimp'],['gChick'],['gMeat'],['gMeat']]};
+// The prep station, laid out like the real counter (sơ đồ quầy topping):
+// oven on top, extra shelf lying across, topping counter with the side box on its right, tools under it, fridge last.
+const BAR = [{type:'oven'}, EXTRA, {type:'pair', left:[COUNTER], right:[SIDE]}, TOOLS, FRIDGE];
+const STATIONS = {pizza:BAR, focaccia:BAR, gratin:BAR};
+const panelIds = p => p.type === 'oven' ? ['ovenUp','ovenDown'] : p.type === 'ih' ? ['ih']
+  : p.type === 'pair' ? [...p.left, ...p.right].flatMap(panelIds) : p.cells.map(c => c[0]);
+const stationIds = st => STATIONS[st].flatMap(panelIds).filter(id => id !== '-');
+
+// Things that cook by themselves on a timer. real = seconds in the real kitchen.
+const TIME_SCALE = 10;           // the game clock runs 10× faster than the real one
+const COOK = {
+  ovenUp:{real:150, label:'上層烤箱'},     // 2 phút 30 giây
+  ovenDown:{real:330, label:'下層烤箱'},   // 5 phút 30 giây (chậm hơn lò trên)
+};
+const cookMs = id => COOK[id].real * 1000 / TIME_SCALE;
+
+// Size of the food on the plate for each kind of base (SVG units).
+const BASE_R = {pizza:86, small:72, focaccia:70, gratin:74, rice:64, pasta:66};
+
+// Where each piece goes on the pizza (x, y as a fraction of the pizza radius), copied from the card photos.
+function circ(n, r, a0 = 0){ return Array.from({length:n}, (_, i) => { const a = a0 + i / n * 6.283 - 1.571; return [Math.cos(a) * r, Math.sin(a) * r]; }); }
+const POS = {
+  plus4:  [[0, -.5], [.5, 0], [0, .5], [-.5, 0]],          // dấu cộng: trên, phải, dưới, trái
+  basil10:[...circ(7, .68, .2), ...circ(3, .3, .9)],
+  basil3: circ(3, .3, .9 + 1.047),
+  saus20: [...circ(12, .72), ...circ(7, .4, .3), [0, 0]],
+  ssaus10:[...circ(7, .64), ...circ(3, .25, .5)],
+  sbasil6:[...circ(5, .58, .5), [0, 0]],                  // 5 quanh vòng + 1 ở giữa
+  center: [[0, 0]],
+};
+
+// s(ingredient, note, pieces, positions): one recipe step.
+const s = (ing, note, n, pos) => ({ing, note, n: pos ? pos.length : n, pos});
+// Steps next to each other with the same `any` tag can be done in any order.
+const anyOrder = (tag, ...steps) => steps.map(st => ({...st, any:tag}));
+const T_TRAY = '黑色鐵網放在烤盤上';
+const T_UP = '放進輸送帶烤箱上層（2:30）';
+const T_DOWN = '放進輸送帶烤箱下層（5:30）';
+
+// Recipes, in the exact order of the recipe cards (+ tray step from the video).
+// after: layers that are added automatically when the dish is finished (the player does not tap them).
+const DISHES = [
+  // ---- Pizza lớn ----
+  {id:'P_MARG',group:'大披薩',zh:'P瑪格莉',vi:'Pizza Margherita',base:'pizza',station:'pizza',price:180,steps:[
+    s('tray',T_TRAY), s('crust','1 片 · 110g'),
+    s('sauce','1 匙 20cc ≈ 20g · 從中間繞圈往外抹，離邊約 1cm（小指寬）'),
+    s('cheese','1 匙 90cc ≈ 50g · 均勻撒滿'),
+    s('mozz','2 片對切 = 4 塊（20g）· 擺成十字：上、下、左、右',0,POS.plus4), s('ovenUp',T_UP)]},
+  {id:'P_BASIL',group:'大披薩',zh:'P九層塔',vi:'Pizza húng quế',base:'pizza',station:'pizza',price:190,steps:[
+    s('tray',T_TRAY), s('crust','1 片 · 110g'),
+    s('sauce','1 大匙 ≈ 30g · 從中間往外抹，離邊約 1cm'),
+    s('mozz','5 片對切 = 10 塊（50g）· 外圈 7 + 內圈 3',0,POS.basil10),
+    s('basil','3 片（1.5g）· 放中間，夾在起司之間',0,POS.basil3),
+    s('oil','沿邊淋 1 圈（5g）',1), s('ovenUp',T_UP)]},
+  {id:'P_HAWAII',group:'大披薩',zh:'P夏威夷',vi:'Pizza Hawaii',base:'pizza',station:'pizza',price:190,steps:[
+    s('tray',T_TRAY), s('crust','1 片 · 110g'), s('sauce','1 匙 20cc ≈ 20g · 從中間往外抹'),
+    s('cheese','1 匙 90cc ≈ 50g · 均勻撒'), ...anyOrder('top', s('pineapple','1 匙 ≈ 60g · 均勻撒（鳳梨／培根順序不拘）',8),
+    s('bacon','10 片（35g）· 均勻撒（鳳梨／培根順序不拘）',10)), s('ovenUp',T_UP)]},
+  {id:'P_CHEESE',group:'大披薩',zh:'P起司',vi:'Pizza phô mai',base:'pizza',station:'pizza',price:200,after:['honey'],steps:[
+    s('tray',T_TRAY), s('crust','1 片 · 110g'), s('mascarpone','½ D匙（10g）· 像 Pizza醬一樣從中間抹圓'),
+    s('mozz','2 片對切 = 4 塊（20g）· 擺成十字：上、下、左、右',0,POS.plus4), s('cheese','1 匙 90cc ≈ 50g · 均勻撒'),
+    s('pesto','½ D匙（3g）· 任意點 5 點',5), s('cheesePowder','1 匙（3g）· 青醬之後撒'),
+    s('ovenUp',T_UP + ' · 出爐自動淋蜂蜜 1 圈（10g）')]},
+  {id:'P_WHITEBAIT',group:'大披薩',zh:'P吻仔魚',vi:'Pizza cá cơm trứng lòng đào',base:'pizza',station:'pizza',price:210,steps:[
+    s('tray','餅皮放在佛卡鐵網上'), s('crust','1 片 · 110g'),
+    s('sauce','1 匙 20cc ≈ 20g · 從中間繞圈往外抹，離邊約 1cm（小指寬）'),
+    s('cheese','1 匙 90cc ≈ 50g · 均勻撒'),
+    s('rapeflower','50g · 中間留空',7),
+    s('whitebait','1 匙 30cc ≈ 20g · 中間留空，均勻撒'),
+    s('egg','1 顆 · 先打進乾淨的白色小碗檢查蛋殼，再放中間',0,POS.center),
+    s('oil','內外各 1 圈 · 約 6–8g',2), s('ovenUp',T_UP)]},
+  {id:'P_SAUS',group:'大披薩',zh:'P辣腸',vi:'Pizza xúc xích cay',base:'pizza',station:'pizza',price:190,steps:[
+    s('tray',T_TRAY), s('crust','1 片 · 110g'), s('sauce','1 匙 20cc ≈ 20g · 從中間往外抹'),
+    s('cheese','1 匙 90cc ≈ 50g · 均勻撒'),
+    s('sausage','20 片（36g）· 外圈 12 + 內圈 7 + 中間 1',0,POS.saus20), s('ovenUp',T_UP)]},
+  // ---- Pizza nhỏ ----
+  {id:'SP_SAUS',group:'小披薩',zh:'小P辣腸',vi:'Pizza nhỏ xúc xích cay',base:'small',station:'pizza',price:100,steps:[
+    s('tray',T_TRAY), s('fdough','1 顆 85g · 拉開當小披薩皮'), s('sauce','1 D匙 ≈ 15g · 從中間往外抹'),
+    s('cheese','1 匙 50cc ≈ 20g · 均勻撒'),
+    s('sausage','10 片（18g）· 外圈 7 + 中間 3',0,POS.ssaus10), s('ovenUp',T_UP)]},
+  {id:'SP_HAWAII',group:'小披薩',zh:'小P夏威夷',vi:'Pizza nhỏ Hawaii',base:'small',station:'pizza',price:100,steps:[
+    s('tray',T_TRAY), s('fdough','1 顆 85g · 拉開當小披薩皮'), s('sauce','1 D匙 ≈ 15g · 從中間往外抹'),
+    s('cheese','1 匙 50cc ≈ 20g · 均勻撒'), ...anyOrder('top', s('bacon','7 片（25g）· 均勻撒（鳳梨／培根順序不拘）',7),
+    s('pineapple','8 塊（40g）· 均勻撒（鳳梨／培根順序不拘）',8)), s('ovenUp',T_UP)]},
+  {id:'SP_BASIL',group:'小披薩',zh:'小P九層塔',vi:'Pizza nhỏ húng quế',base:'small',station:'pizza',price:100,steps:[
+    s('tray',T_TRAY), s('fdough','1 顆 85g · 拉開當小披薩皮'), s('sauce','1 匙 20cc ≈ 20g · 從中間往外抹'),
+    s('mozz','3 片對切 = 6 塊（30g）· 外圈 5 + 中間 1',0,POS.sbasil6),
+    s('basil','1 片（0.5g）· 放在中間的起司上',0,POS.center),
+    s('oil','淋 1 圈（3g）',1), s('ovenUp',T_UP)]},
+  // ---- Focaccia ----
+  {id:'F_GARLIC',group:'佛卡',zh:'香蒜佛卡',vi:'Focaccia bơ tỏi',base:'focaccia',station:'focaccia',price:60,steps:[
+    s('tray','乾淨鐵網 · 髒的話先清掉碎屑'),
+    s('fdough','85g · 拉開 16–17cm，中間不要太薄，放鐵網中間、離邊約 2 格'),
+    s('garlicButter','1 D匙（10g）· 抹勻；奶油凝固就放烤箱上方融化'),
+    s('score','用 D匙畫 3 條 · 避免麵皮膨脹太多'), s('ovenUp',T_UP)]},
+  {id:'F_CHEESE',group:'佛卡',zh:'起司佛卡',vi:'Focaccia phô mai',base:'focaccia',station:'focaccia',price:70,steps:[
+    s('tray','乾淨鐵網'),
+    s('fdough','85g · 拉開 16–17cm，放鐵網中間'),
+    s('garlicButter','1 D匙（10g）· 抹勻'),
+    s('score','用 D匙畫 3 條'),
+    s('cheesePowder','1 平匙（3g）· 畫線後均勻撒，太多會鹹'), s('ovenUp',T_UP)]},
+  {id:'F_PLAIN',group:'佛卡',zh:'佛卡',vi:'Focaccia dầu ô liu',base:'focaccia',station:'focaccia',price:50,steps:[
+    s('tray','乾淨鐵網'),
+    s('fdough','85g · 拉開 16–17cm，放鐵網中間'),
+    s('oil','1 D匙（3g）· 抹勻',0),
+    s('score','用 D匙畫 3 條'), s('ovenUp',T_UP)]},
+  // ---- 焗烤: prepared ahead and kept in the fridge; take one out and put it straight in the oven ----
+  {id:'G_MEAT',group:'焗烤',zh:'D肉飯',vi:'Cơm nướng sốt thịt',base:'gratin',station:'gratin',price:150,steps:[
+    s('gMeat','1 盤 · 冰箱拿預先做好的'), s('ovenDown',T_DOWN)]},
+  {id:'G_CHICK',group:'焗烤',zh:'D雞',vi:'Cơm nướng gà',base:'gratin',station:'gratin',price:150,steps:[
+    s('gChick','1 盤 · 冰箱拿預先做好的'), s('ovenDown',T_DOWN)]},
+  {id:'G_SHRIMP',group:'焗烤',zh:'G炸蝦',vi:'Nui nướng tôm chiên',base:'gratin',station:'gratin',price:160,steps:[
+    s('gShrimp','1 盤 · 冰箱拿預先做好的'), s('ovenDown',T_DOWN)]},
+  {id:'G_CHEESEMEAT',group:'焗烤',zh:'D起司肉飯',vi:'Cơm nướng thịt phô mai',base:'gratin',station:'gratin',price:180,steps:[
+    s('gMeat','1 盤 · 冰箱拿預先做好的'),
+    s('parsley','0.1g · 第 1 次烤之前撒 1 次'),
+    s('ovenDown',T_DOWN + ' · 第 1 次'),
+    {...s('cheese','1 匙 90cc ≈ 50g · 第 2 次只加起司條'), hint:'🧀 加起司條再烤第 2 次'},
+    s('ovenUp',T_UP + ' · 第 2 次')]},
+];
+
+// "雙倍起司" (double cheese): same recipe, one more scoop of cheese + parsley before the oven.
+const DOUBLE_EXTRA = 40;
+for (const d of DISHES.filter(d => d.base === 'pizza' && d.steps.some(x => x.ing === 'cheese'))) {
+  const steps = [];
+  for (const st of d.steps) {
+    if (st.ing === 'ovenUp') steps.push(s('parsley','0.1g · 進烤箱前撒'));
+    steps.push(st);
+    if (st.ing === 'cheese') steps.push(s('cheese','再加 1 匙 · 雙倍起司共 100g'));
+  }
+  DISHES.push({...d, id:d.id + '_2X', group:'雙倍起司', zh:d.zh + '·雙倍起司',
+               vi:d.vi, price:d.price + DOUBLE_EXTRA, steps});
+}
+const DISH_BY_ID = Object.fromEntries(DISHES.map(d => [d.id, d]));
+
+const TIP_RATE = 0.2;            // bonus when a whole table is served with no mistakes
+const TUT_STEP_MS = 2600;
+const PRACTICE_COOK_MS = 2500;   // in 教學 / 練習 the oven only takes 2.5 s, so learning is not slowed down        // tutorial auto-play speed
+const REPORT_SEC = 300;          // every 5 minutes of play the game shows what was made, served and earned
+const TABLE_SIZES = [1, 2, 2, 3, 3, 4, 4, 5, 5];   // how many dishes one table may order (picked at random): 1–5
+
+/* =========================================================
+   2. DRAWING (SVG strings)
+   ========================================================= */
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+  let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(str){ let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }
+const f = n => n.toFixed(1);
+function inCircle(r, R){ const a = r() * Math.PI * 2, d = Math.sqrt(r()) * R; return [Math.cos(a) * d, Math.sin(a) * d]; }
+// Positions for n pieces spread over the food: one ring, or two rings for many pieces.
+function ring(n, R, skipCenter){
+  const pts = [];
+  if (n <= 0) return pts;
+  if (n === 1 && !skipCenter) return [[0, 0]];
+  if (n <= 3 && !skipCenter) { for (let i = 0; i < n; i++){ const a = i / n * 6.283 - 1.57; pts.push([Math.cos(a) * R * .3, Math.sin(a) * R * .3]); } return pts; }
+  if (n <= 9 || skipCenter) { for (let i = 0; i < n; i++){ const a = i / n * 6.283 + .3; pts.push([Math.cos(a) * R * .6, Math.sin(a) * R * .6]); } return pts; }
+  const outer = Math.ceil(n * .62), inner = n - outer;
+  for (let i = 0; i < outer; i++){ const a = i / outer * 6.283 + .2; pts.push([Math.cos(a) * R * .68, Math.sin(a) * R * .68]); }
+  for (let i = 0; i < inner; i++){ const a = i / inner * 6.283 + .9; pts.push([Math.cos(a) * R * .3, Math.sin(a) * R * .3]); }
+  return pts;
+}
+function blob(cx, cy, rad, r, pts = 9){
+  let d = '';
+  for (let i = 0; i <= pts; i++){
+    const a = i / pts * 6.283, k = rad * (0.82 + r() * 0.3);
+    d += (i ? 'L' : 'M') + f(cx + Math.cos(a) * k) + ' ' + f(cy + Math.sin(a) * k);
+  }
+  return d + 'Z';
+}
+// A smooth, nearly round shape (curves through the midpoints, so no sharp corners).
+function soft(cx, cy, rad, r, pts = 12, jit = .05){
+  const P = [];
+  for (let i = 0; i < pts; i++){ const a = i / pts * 6.283, k = rad * (1 - jit + r() * jit * 2); P.push([cx + Math.cos(a) * k, cy + Math.sin(a) * k]); }
+  const mid = i => { const A = P[i % pts], B = P[(i + 1) % pts]; return [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; };
+  let m = mid(pts - 1), d = `M${f(m[0])} ${f(m[1])}`;
+  for (let i = 0; i < pts; i++){ const q = P[i], e = mid(i); d += `Q${f(q[0])} ${f(q[1])} ${f(e[0])} ${f(e[1])}`; }
+  return d + 'Z';
+}
+
+// One function per ingredient: draws what that ingredient adds on top of the dish.
+// c = {R, base, n, r (random), bakes}
+const LAYER = {
+  tray: c => c.base === 'focaccia' || c.base === 'pizza' || c.base === 'small'
+    ? `<circle r="104" fill="url(#mesh)" stroke="#0e0e0e" stroke-width="5"/>`
+    : `<circle r="104" fill="url(#mesh)" stroke="#0e0e0e" stroke-width="5"/>`,
+  crust: c => `<circle r="${c.R}" fill="url(#crustGrad)"/><circle r="${c.R - 11}" fill="#f4dcae" opacity=".7"/>`,
+  pdough: c => `<circle r="${c.R}" fill="url(#doughGrad)" stroke="#e3c999" stroke-width="2"/>`,
+  fdough: c => `<circle r="${c.R}" fill="url(#doughGrad)" stroke="#e3c999" stroke-width="2"/>`,   // 佛卡 dough is always stretched round
+  sauce: c => `<circle class="grow" r="${c.R - (c.base === 'small' ? 9 : 11)}" fill="#c63a1f"/><circle r="${c.R - 28}" fill="#d9502c" opacity=".5"/>`,
+  cheese: c => { let o = ''; const cols = ['#f8dc6b', '#f3c94a', '#fff0a6', '#fbe48a'];
+    for (let i = 0; i < 170; i++){ const [x, y] = inCircle(c.r, c.R - (c.base === 'gratin' ? 18 : 15)), a = c.r() * 6.283, L = 5 + c.r() * 6;
+      o += `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x + Math.cos(a) * L)}" y2="${f(y + Math.sin(a) * L)}" stroke="${cols[i % 4]}" stroke-width="2.8" stroke-linecap="round"/>`; }
+    return o; },
+  mozz: c => spots(c, () => ring(c.n || 8, c.R, false)).map(([x, y]) => `<path d="${blob(x, y, c.base === 'pizza' ? 13 : 11, c.r)}" fill="#fffdf4" stroke="#eee6cf" stroke-width="1.5"/>`).join(''),
+  basil: c => spots(c, () => ring(c.n || 3, c.R, false)).map(([x, y], i) => { const a = c.r() * 360;
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})"><ellipse rx="13" ry="7" fill="#2f7d32"/><path d="M-12 0H12" stroke="#5aa55d" stroke-width="1.2"/></g>`; }).join(''),
+  oil: c => c.base === 'focaccia'
+    ? `<circle r="${c.R - 8}" fill="#e9c94a" opacity=".38"/>`
+    : (c.n === 2 ? `<circle r="${c.R - 8}" fill="none" stroke="#d9b733" stroke-width="3" stroke-dasharray="9 5" opacity=".9"/><circle r="${c.R * .4}" fill="none" stroke="#d9b733" stroke-width="3" stroke-dasharray="7 5" opacity=".9"/>`
+                 : `<circle r="${c.R - 8}" fill="none" stroke="#d9b733" stroke-width="3" stroke-dasharray="9 5" opacity=".9"/>`),
+  pineapple: c => ring(c.n || 8, c.R, false).map(([x, y]) => { const a = c.r() * 360;
+    return `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 -11L10 8L-10 8Z" fill="#f7d54e" stroke="#e0ab1d" stroke-width="2" stroke-linejoin="round"/>`; }).join(''),
+  bacon: c => ring(c.n || 10, c.R, c.n === 7 && c.base === 'pizza').map(([x, y]) => { const a = c.r() * 360;
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})"><path d="M-13 0q4 -5 8 0t8 0t9 0" fill="none" stroke="#c45a4d" stroke-width="7" stroke-linecap="round"/><path d="M-12 0q4 -5 8 0t8 0t8 0" fill="none" stroke="#f3c4b3" stroke-width="2.2" stroke-linecap="round"/></g>`; }).join(''),
+  sausage: c => spots(c, () => ring(c.n || 20, c.R, false)).map(([x, y]) =>
+    `<circle cx="${f(x)}" cy="${f(y)}" r="${c.base === 'pizza' ? 9 : 10}" fill="#a8301f" stroke="#7a1f12" stroke-width="1.5"/><circle cx="${f(x - 2)}" cy="${f(y - 2)}" r="1.6" fill="#e9b39a"/><circle cx="${f(x + 3)}" cy="${f(y + 2)}" r="1.3" fill="#e9b39a"/>`).join(''),
+  mascarpone: c => `<circle class="grow" r="${c.R - (c.base === 'small' ? 9 : 11)}" fill="#fbf3dc"/><circle r="${c.R - 30}" fill="#fffaf0" opacity=".6"/>`,
+  cheesePowder: c => { let o = ''; for (let i = 0; i < 90; i++){ const [x, y] = inCircle(c.r, c.R - 8); o += `<circle cx="${f(x)}" cy="${f(y)}" r="1.3" fill="#fbf6e6"/>`; } return o; },
+  pesto: c => { let o = ''; for (let i = 0; i < (c.n || 8); i++){ const [x, y] = inCircle(c.r, c.R - 20); o += `<path d="${blob(x, y, 6.5, c.r, 7)}" fill="#3e7a26"/>`; } return o; },
+  honey: c => { let d = ''; for (let i = 0; i <= 40; i++){ const a = i / 40 * 6.283, k = c.R * .55 + Math.sin(i * 1.3) * 5; d += (i ? 'L' : 'M') + f(Math.cos(a) * k) + ' ' + f(Math.sin(a) * k); }
+    return `<path d="${d}" fill="none" stroke="#e7a224" stroke-width="3.2" stroke-linecap="round" opacity=".9"/>`; },
+  rapeflower: c => ring(c.n || 7, c.R, true).map(([x, y]) => { const a = c.r() * 360;
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})"><path d="M-12 4Q0 -2 12 2" stroke="#3d8b37" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="-2" cy="6" rx="7" ry="3.5" fill="#4f9d3f"/><circle cx="10" cy="0" r="3" fill="#f4d22e"/><circle cx="13" cy="3" r="2.5" fill="#f4d22e"/><circle cx="12" cy="-3" r="2.3" fill="#e8c21b"/></g>`; }).join(''),
+  saltpepper: c => { let o = ''; for (let i = 0; i < 70; i++){ const [x, y] = inCircle(c.r, c.R - 10); o += `<circle cx="${f(x)}" cy="${f(y)}" r="1" fill="${i % 3 ? '#3a3330' : '#fff'}"/>`; } return o; },
+  egg: c => spots(c, () => [[0, 0]]).map(([x, y]) => `<g transform="translate(${f(x)} ${f(y)})"><path d="${blob(0, 0, 21, c.r, 10)}" fill="#fffef8" stroke="#eee" stroke-width="1.5"/><circle r="9" fill="#f5a524"/><circle cx="-3" cy="-3" r="2.5" fill="#fff" opacity=".6"/></g>`).join(''),
+  parsley: c => { let o = ''; for (let i = 0; i < 45; i++){ const [x, y] = inCircle(c.r, c.R - 10); o += `<rect x="${f(x)}" y="${f(y)}" width="2.6" height="2.6" fill="#3e8e33" transform="rotate(${f(c.r() * 90)} ${f(x)} ${f(y)})"/>`; } return o; },
+  garlicButter: c => { let o = `<circle r="${c.R - 9}" fill="#f6d56a" opacity=".5"/>`;
+    for (let i = 0; i < 26; i++){ const [x, y] = inCircle(c.r, c.R - 14); o += `<circle cx="${f(x)}" cy="${f(y)}" r="1.8" fill="#fff8d8"/>`; } return o; },
+  score: c => { const w = c.R * .62;
+    return `<g stroke="#c49a5c" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M${f(-w)} -16H${f(w)}"/><path d="M${f(-w)} 16H${f(w)}"/><path d="M${f(-w * .45)} ${f(-w * .8)}L${f(w * .45)} ${f(w * .8)}"/></g>`; },
+  ricePlate: c => { let o = `<circle r="104" fill="#ffffff" stroke="#d8dee6" stroke-width="2"/><circle r="80" fill="#f9fbfd" stroke="#e5ebf1" stroke-width="2"/>`;
+    for (let i = 0; i < 12; i++){ const a = i / 12 * 6.283; o += `<circle cx="${f(Math.cos(a) * 92)}" cy="${f(Math.sin(a) * 92)}" r="4" fill="#5a7fbf"/><circle cx="${f(Math.cos(a + .26) * 92)}" cy="${f(Math.sin(a + .26) * 92)}" r="2.3" fill="#8fb36b"/>`; }
+    return o; },
+  rice: c => { let o = `<path d="${blob(0, 0, c.R, c.r, 13)}" fill="#fbfbf6" stroke="#ecebe0" stroke-width="2"/>`;
+    for (let i = 0; i < 120; i++){ const [x, y] = inCircle(c.r, c.R - 6); o += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="2.6" ry="1.4" transform="rotate(${f(c.r() * 180)} ${f(x)} ${f(y)})" fill="#ffffff" stroke="#e4e2d6" stroke-width=".6"/>`; }
+    return o; },
+  shapeRound: c => `<circle r="${c.R + 2}" fill="none" stroke="#efeee4" stroke-width="7"/><circle r="${c.R + 2}" fill="none" stroke="#d6d3c4" stroke-width="1.5" stroke-dasharray="3 4"/>`,
+  press: c => `<circle r="${c.R}" fill="#eceae0"/>`,
+  gratinDish: c => `<circle r="106" fill="url(#wood)"/><circle r="98" fill="none" stroke="#a46c35" stroke-width="2" opacity=".6"/><circle r="91" fill="#3a2820"/><circle r="82" fill="#4b352a"/>`,
+  turmericRice: c => { let o = `<circle r="${c.R + 4}" fill="#eec443"/>`;
+    for (let i = 0; i < 120; i++){ const [x, y] = inCircle(c.r, c.R); o += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="2.6" ry="1.4" transform="rotate(${f(c.r() * 180)} ${f(x)} ${f(y)})" fill="#f8da6a"/>`; }
+    return o; },
+  penne: c => { let o = `<circle r="${c.R + 4}" fill="#e7c477"/>`;
+    for (let i = 0; i < 34; i++){ const [x, y] = inCircle(c.r, c.R - 8); o += `<rect x="${f(x - 9)}" y="${f(y - 4)}" width="18" height="8" rx="2" transform="rotate(${f(c.r() * 180)} ${f(x)} ${f(y)})" fill="#f2d18a" stroke="#c99b45" stroke-width="1.2"/>`; }
+    return o; },
+  whiteSauce: c => c.base === 'gratin'
+    ? `<path class="grow" d="${soft(0, 0, c.R * .96, c.r, 14, .025)}" fill="#f8f2e2" opacity=".95"/>`
+    : `<path class="grow" d="${blob(0, 0, c.R + 2, c.r, 14)}" fill="#f8f2e2" opacity=".95"/>`,
+  meatSauce: c => { let o = `<path class="grow" d="${soft(0, 0, c.R * .7, c.r, 12, .03)}" fill="#8b3a1c"/>`;
+    for (let i = 0; i < 40; i++){ const [x, y] = inCircle(c.r, c.R * .62); o += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.5 + c.r() * 2)}" fill="#6a2711"/>`; }
+    return o; },
+  chicken: c => ring(c.n || 8, c.R, false).map(([x, y]) => `<path d="${soft(x, y, 10, c.r, 7, .1)}" fill="#c98a45" stroke="#9b6129" stroke-width="1.5"/>`).join(''),
+  mentaiko: c => { let d = '';   // one round swirl from the middle outwards
+    for (let i = 0; i <= 80; i++){ const t = i / 80, a = t * 6.283 * 2.25, k = c.R * (.12 + t * .5); d += (i ? 'L' : 'M') + f(Math.cos(a) * k) + ' ' + f(Math.sin(a) * k); }
+    return `<path d="${d}" fill="none" stroke="#f08f6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`; },
+  shrimp: c => ring(c.n || 5, c.R, true).map(([x, y]) => { const a = Math.atan2(y, x) * 180 / Math.PI;
+    return `<g transform="translate(${f(x * .95)} ${f(y * .95)}) rotate(${f(a)})"><ellipse rx="14" ry="8" fill="#d99a3f" stroke="#a96a1f" stroke-width="1.5"/><path d="M12 0L22 -7L21 7Z" fill="#e0503a"/></g>`; }).join(''),
+  whitebait: c => { let o = ''; for (let i = 0; i < 24; i++){ const b = c.r() * 6.283, k = c.R * (.36 + c.r() * .5), x = Math.cos(b) * k, y = Math.sin(b) * k, a = c.r() * 360;   // keep the middle empty
+    o += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})"><ellipse rx="8" ry="2.2" fill="#f6f3ea" stroke="#bdb6a6" stroke-width=".8"/><circle cx="5.5" cy="0" r="1" fill="#222"/></g>`; } return o; },
+  // pre-made 焗烤 trays from the fridge: every layer is already on
+  gMeat: c => premade(c, ['gratinDish','turmericRice','whiteSauce','cheese','meatSauce','cheesePowder']),
+  gChick: c => premade(c, ['gratinDish','turmericRice','whiteSauce','cheese','chicken','cheesePowder'], {chicken:8}),
+  gShrimp: c => premade(c, ['gratinDish','penne','whiteSauce','cheese','mentaiko','shrimp'], {shrimp:5}),
+  pasta: c => { let o = `<path d="${blob(0, 0, c.R, c.r, 14)}" fill="#e7b948"/>`;
+    for (let i = 0; i < 34; i++){ const [x, y] = inCircle(c.r, c.R - 12), q = () => f((c.r() - .5) * 34);
+      o += `<path d="M${f(x)} ${f(y)}q${q()} ${q()} ${q()} ${q()}t${q()} ${q()}" stroke="${i % 2 ? '#f6d470' : '#efc25a'}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`; }
+    return o; },
+  milkSauce: c => { let o = `<path class="grow" d="${blob(0, 0, c.R - 4, c.r, 12)}" fill="#f1f2dc" opacity=".88"/>`;
+    for (let i = 0; i < 40; i++){ const [x, y] = inCircle(c.r, c.R - 10); o += `<circle cx="${f(x)}" cy="${f(y)}" r="1.6" fill="#6f9a3e"/>`; }
+    return o; },
+  stock: c => `<circle class="grow" r="${c.R + 10}" fill="#d9b46a" opacity=".38"/>`,
+  ih: c => { let o = `<path d="${blob(0, 0, c.R - 2, c.r, 12)}" fill="#f3dc8a" opacity=".45"/>`;
+    for (let i = 0; i < 18; i++){ const [x, y] = inCircle(c.r, c.R - 10); o += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="4" ry="1.6" fill="#fff" opacity=".55"/>`; }
+    return o; },
+  lemon: c => { let o = ''; for (let i = 0; i < 22; i++){ const [x, y] = inCircle(c.r, c.R - 8); o += `<circle cx="${f(x)}" cy="${f(y)}" r="2.4" fill="#f9e44f" opacity=".9"/>`; } return o; },
+  ovenUp: c => bakeLayer(c),
+  ovenDown: c => bakeLayer(c),
+};
+// Pieces with fixed places (c.pos, fractions of the radius); c.only = which of them are already placed.
+function spots(c, fallback){
+  if (!c.pos) return fallback();
+  return c.pos.map(([x, y], i) => (!c.only || c.only.has(i)) ? [x * c.R, y * c.R] : null).filter(Boolean);
+}
+const PAN = `<circle r="104" fill="#7e868c"/><circle r="97" fill="#c7ced3"/><circle r="88" fill="#aab2b8"/>`;
+function premade(c, ids, ns = {}){
+  return ids.map(id => LAYER[id]({...c, base:'gratin', n:ns[id]})).join('').replace(/ class="grow"/g, '');
+}
+function bakeLayer(c){
+  let o = `<circle r="${c.R + 2}" fill="url(#bakeGrad)"/>`;
+  if (c.base === 'focaccia') o = `<circle r="${c.R}" fill="#e09a3c" opacity=".35"/>` + o;
+  for (let i = 0; i < 16; i++){ const [x, y] = inCircle(c.r, c.R * .85); o += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(3 + c.r() * 6)}" ry="${f(2 + c.r() * 4)}" fill="#a65d1c" opacity=".38"/>`; }
+  return o;
+}
+
+// Draw a dish after its first `upto` steps. The newest layer is animated.
+function dishSVG(dish, upto, animateLast){
+  const R = BASE_R[dish.base];
+  let body = '', bakes = 0;
+  for (let i = 0; i < upto; i++){
+    const st = dish.steps[i];
+    const c = {R, base:dish.base, n:st.n, pos:st.pos, r:rng(hash(dish.id) + i * 977), bakes};
+    if (st.ing === 'ovenUp' || st.ing === 'ovenDown') bakes++;
+    const g = LAYER[st.ing](c);
+    body += (animateLast && i === upto - 1) ? `<g class="pop">${g}</g>` : g;
+  }
+  if (upto === dish.steps.length && dish.after)   // e.g. honey poured on automatically after the oven
+    for (const id of dish.after) body += LAYER[id]({R, base:dish.base, r:rng(hash(dish.id + id))});
+  if (dish.base === 'pasta') body = PAN + body;
+  else if (!upto) body = `<circle r="100" fill="none" stroke="#d9c7b3" stroke-width="3" stroke-dasharray="8 8"/>`;
+  return `<svg class="dish" viewBox="-110 -110 220 220" role="img" aria-label="${dish.zh}">${body}</svg>`;
+}
+
+// The dish while the player places pieces: dashed rings show the empty spots.
+function placingSVG(dish, step, placed){
+  const R = BASE_R[dish.base], st = dish.steps[step];
+  const inner = dishSVG(dish, step).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  const c = {R, base:dish.base, n:st.n, pos:st.pos, only:placed, r:rng(hash(dish.id) + step * 977)};
+  const ghosts = st.pos.map(([x, y], i) => placed.has(i) ? '' :
+    `<circle class="ghost" cx="${f(x * R)}" cy="${f(y * R)}" r="${st.ing === 'basil' ? 11 : 10}" fill="rgba(255,255,255,.35)" stroke="#2e8b57" stroke-width="2.4" stroke-dasharray="4 3"/>`).join('');
+  return `<svg class="dish" viewBox="-110 -110 220 220" role="img" aria-label="${dish.zh}">${inner}${LAYER[st.ing](c)}${ghosts}</svg>`;
+}
+
+// Station base for icons (which kind of food each ingredient belongs to)
+const ICON_BASE = {fdough:'focaccia', garlicButter:'focaccia', score:'focaccia', pdough:'small',
+  turmericRice:'gratin', penne:'gratin', whiteSauce:'gratin', meatSauce:'gratin', chicken:'gratin', mentaiko:'gratin', shrimp:'gratin',
+  rice:'rice', pasta:'pasta', milkSauce:'pasta', stock:'pasta', lemon:'pasta'};
+const ICON_N = {mozz:6, basil:3, pineapple:5, bacon:5, sausage:7, mascarpone:5, pesto:10, rapeflower:5, chicken:6, shrimp:5, oil:1};
+const ICON_SPECIAL = {
+  ovenUp: () => ovenIcon(true), ovenDown: () => ovenIcon(false),
+  ih: () => `<rect x="-96" y="-90" width="192" height="180" rx="14" fill="#1f2326" stroke="#555" stroke-width="4"/><circle r="56" fill="none" stroke="#e2552c" stroke-width="7"/><circle r="36" fill="none" stroke="#e2552c" stroke-width="4" opacity=".6"/><text x="0" y="12" text-anchor="middle" font-size="34" font-weight="900" fill="#eee">IH</text>`,
+  lemon: () => `<ellipse rx="62" ry="50" fill="#f6dc3c" stroke="#c9a81a" stroke-width="5"/><ellipse rx="44" ry="34" fill="#fbeea0"/><path d="M0 -34V34M-40 0H40M-30 -24L30 24M30 -24L-30 24" stroke="#f6dc3c" stroke-width="4"/>`,
+  gMeat: () => premadeIcon('gMeat'), gChick: () => premadeIcon('gChick'), gShrimp: () => premadeIcon('gShrimp'),
+  score: () => `<circle r="80" fill="url(#doughGrad)"/>${LAYER.score({R:80})}<g transform="translate(40 -52) rotate(35)"><ellipse rx="13" ry="18" fill="#c9ced3" stroke="#8a9299" stroke-width="3"/><rect x="-4" y="16" width="8" height="60" rx="4" fill="#8a9299"/><text x="0" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#555">D</text></g>`,
+  press: () => `${LAYER.rice({R:70, r:rng(3)})}<g fill="#7a6f66"><path d="M-30 -96h60v26h-60z"/><path d="M-12 -70h24v22h-24z"/></g><path d="M-60 -40v30M60 -40v30" stroke="#7a6f66" stroke-width="7" stroke-linecap="round"/><path d="M-68 -18l8 10 8-10M52 -18l8 10 8-10" stroke="#7a6f66" stroke-width="6" fill="none"/>`,
+  shapeRound: () => `${LAYER.rice({R:62, r:rng(5)})}<circle r="80" fill="none" stroke="#2e8b57" stroke-width="6" stroke-dasharray="14 10"/><path d="M70 -40l12 8-14 4" fill="none" stroke="#2e8b57" stroke-width="6"/>`,
+  egg: () => `<ellipse cx="0" cy="30" rx="72" ry="42" fill="#fff" stroke="#d8dee6" stroke-width="3"/><path d="M-44 18q-6 -40 40 -38q46 -4 48 30q6 34 -44 34q-40 2 -44 -26z" fill="#fffef8" stroke="#e8e4d8" stroke-width="2"/><circle cx="0" cy="14" r="20" fill="#f5a524"/><circle cx="-7" cy="7" r="5" fill="#fff" opacity=".6"/>`,
+  honey: () => `<path d="M-40 -60h80l-8 120h-64z" fill="#f3b23a" stroke="#c9861a" stroke-width="5"/><rect x="-46" y="-78" width="92" height="22" rx="6" fill="#d88f1c"/><path d="M-20 0h40" stroke="#fff" stroke-width="8" opacity=".5" stroke-linecap="round"/>`,
+  oil: () => `<rect x="-26" y="-50" width="52" height="120" rx="10" fill="#d6c23a" stroke="#8f8420" stroke-width="5"/><path d="M-14 -50v-26h28v26" fill="#8f8420"/><rect x="-18" y="-10" width="36" height="34" rx="4" fill="#fff8d0"/>`,
+  saltpepper: () => `<g><path d="M-62 -40h44v100h-44z" fill="#f3f3f3" stroke="#999" stroke-width="4"/><path d="M-62 -40q22 -30 44 0" fill="#bbb"/></g><g><path d="M18 -40h44v100h-44z" fill="#4a3f38" stroke="#2d2622" stroke-width="4"/><path d="M18 -40q22 -30 44 0" fill="#888"/></g>`,
+  cheesePowder: () => `<path d="M-40 -40h80v110h-80z" fill="#f6efd9" stroke="#c9b98c" stroke-width="5"/><rect x="-44" y="-62" width="88" height="24" rx="6" fill="#d7343a"/><g fill="#c9b98c">${[[-20,-52],[0,-52],[20,-52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>`,
+};
+function premadeIcon(id){ return `<g transform="scale(.98)">${LAYER[id]({R:BASE_R.gratin, r:rng(hash(id))})}</g>`; }
+function ovenIcon(up){
+  const hi = '#e2552c', lo = '#8a9299';
+  return `<rect x="-90" y="-80" width="180" height="160" rx="12" fill="#d5dade" stroke="#8a9299" stroke-width="5"/>
+    <rect x="-74" y="-60" width="148" height="50" rx="6" fill="${up ? hi : '#666'}"/><rect x="-74" y="12" width="148" height="50" rx="6" fill="${up ? '#666' : hi}"/>
+    <path d="M-60 ${up ? -35 : 37}h120" stroke="#ffd36b" stroke-width="5" stroke-dasharray="8 8"/>
+    <text x="0" y="${up ? 2 : -3}" text-anchor="middle" font-size="34" font-weight="900" fill="${up ? '#e2552c' : '#555'}">${up ? '上' : '下'}</text>
+    <path d="${up ? 'M0 -98l-18 16h36z' : 'M0 98l-18 -16h36z'}" fill="${hi}"/>`;
+}
+const SHAPE_IDS = new Set(['tray','crust','pdough','fdough','ricePlate','gratinDish']);
+function iconSVG(id){
+  let inner;
+  if (ICON_SPECIAL[id]) inner = ICON_SPECIAL[id]();
+  else {
+    const base = ICON_BASE[id] || 'pizza';
+    const c = {R: SHAPE_IDS.has(id) ? (id === 'tray' || id === 'ricePlate' || id === 'gratinDish' ? 80 : 84) : 74, base, n:ICON_N[id], r:rng(hash(id))};
+    let food;
+    if (SHAPE_IDS.has(id)) food = `<g transform="scale(.95)">${LAYER[id](c)}</g>`;
+    else { c.R = 56; food = `<g transform="scale(1.5)">${LAYER[id](c)}</g>`; }   // zoom in so small pieces are easy to see
+    // loose ingredients sit in a steel kitchen bin, like on the prep line
+    inner = SHAPE_IDS.has(id) ? food
+      : `<rect x="-100" y="-100" width="200" height="200" rx="26" fill="#dfe4e8" stroke="#b5bec5" stroke-width="5"/><rect x="-86" y="-86" width="172" height="172" rx="18" fill="${binFill(id)}"/>${food}`;
+  }
+  return `<svg viewBox="-110 -110 220 220" aria-hidden="true">${inner.replace(/ class="grow"/g, '')}</svg>`;
+}
+function binFill(id){
+  return ({sauce:'#efe6dc', cheese:'#f6efd8', meatSauce:'#efe6dc', whiteSauce:'#e9e0cf', rice:'#eef0f2', turmericRice:'#eef0f2', penne:'#eef0f2'})[id] || '#eef1f3';
+}
+
+// Simple self-drawn customers (random colours, three moods)
+const SKIN = ['#f2d1b3', '#e5b98f', '#c98f62', '#8d5a3b', '#f7dcc4'];
+const HAIR = ['#2b1d16', '#5b3a24', '#a0692e', '#1b1b1b', '#7d7d7d', '#c74b2c'];
+const SHIRT = ['#3f7cac', '#d0643e', '#6aa36f', '#8e5bb5', '#e0a72d', '#4b5b6b'];
+function customerSVG(look, mood){
+  const mouth = mood === 'happy' ? 'M-12 18q12 14 24 0' : mood === 'sad' ? 'M-11 24q11 -10 22 0' : 'M-9 20h18';
+  const eyes = mood === 'happy' ? `<path d="M-18 0q5 -6 10 0M8 0q5 -6 10 0" stroke="#2b1d16" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="-13" cy="0" r="3.6" fill="#2b1d16"/><circle cx="13" cy="0" r="3.6" fill="#2b1d16"/>`;
+  const hair = look.h % 2
+    ? `<path d="M-38 -8q0 -42 38 -42t38 42q-6 -22 -38 -24t-38 24z" fill="${HAIR[look.hair]}"/>`
+    : `<path d="M-40 6q-6 -56 40 -56t40 56l-6 -20q-30 -16 -68 0z" fill="${HAIR[look.hair]}"/>`;
+  return `<svg viewBox="-60 -60 120 150" aria-hidden="true">
+    <path d="M-48 90q0 -44 48 -44t48 44z" fill="${SHIRT[look.shirt]}"/>
+    <rect x="-10" y="30" width="20" height="20" fill="${SKIN[look.skin]}"/>
+    <circle r="38" cy="6" fill="${SKIN[look.skin]}"/>${hair}${eyes}
+    <circle cx="-22" cy="14" r="5" fill="#f19a8e" opacity="${mood === 'happy' ? .6 : 0}"/><circle cx="22" cy="14" r="5" fill="#f19a8e" opacity="${mood === 'happy' ? .6 : 0}"/>
+    <path d="${mouth}" stroke="#7a2e1d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    ${mood === 'sad' ? '<path d="M28 -14q4 8 0 12q-4 -4 0 -12z" fill="#7cc3f0"/>' : ''}</svg>`;
+}
+
+/* =========================================================
+   3. GAME STATE
+   Several tables can be open at once (state.tables, max MAX_TABLES). Each table orders a list of dishes
+   ("items"). Each item is its own small state machine:
+     'prep'  → the player is adding ingredients (step = index of the next step)
+     'cook'  → it is riding through an oven, a timer runs; when it ends the item goes back to 'prep'
+     'done'  → finished. When every item of a table is done, that table is served together.
+   A new table walks in whenever nothing is left to prepare (everything is in the oven or done),
+   so the player never has to wait for the oven.
+   ========================================================= */
+const MAX_TABLES = 3;
+const SAVE_KEY = 'pizzaGame.v1';   // same key as before, so scores survive game updates
+const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch { return {}; } })();
+const state = {
+  money:saved.money || 0, served:saved.served || 0,
+  seen:new Set(saved.seen || []),    // dishes whose tutorial was already shown
+  autoTut:saved.autoTut !== false,
+  best:saved.best || 0,               // most money earned in one 5-minute block
+  shift:null,                         // {practice, end, block, money, tables, dishes, mistakes} for the current 5 minutes
+  tables:[],                          // open tables: {no, look, items:[...]}
+  tableNo:0,                          // counter for table numbers
+  cur:null,                           // the item on the work board
+  modal:null,                         // 'err' while the error sheet is open
+};
+const cur = () => state.cur;
+const allItems = () => state.tables.flatMap(t => t.items);
+let uid = 0;
+
+// ---- saving: on this device (localStorage) + to the player's account when the page runs on claude.ai ----
+let cloudRef = null, cloudTimer = null;
+function saveData(){ return {money:state.money, served:state.served, seen:[...state.seen], autoTut:state.autoTut, best:state.best}; }
+function save(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData())); } catch {}
+  if (cloudRef){ clearTimeout(cloudTimer); cloudTimer = setTimeout(() => cloudRef.set(saveData()).catch(() => {}), 800); }
+}
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.doc(`data/users/${id}/game`);
+    const snap = await ref.get();
+    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;   // not sure yet: don't overwrite
+    if (snap.exists){
+      const v = snap.data();
+      if ((v.served || 0) >= state.served){ state.money = v.money || 0; state.served = v.served || 0; }
+      for (const x of v.seen || []) state.seen.add(x);
+      state.best = Math.max(state.best, v.best || 0);
+    }
+    cloudRef = ref; save(); updateHud();
+    $('saveNote').textContent = '☁️ 分數儲存在你的帳號';
+  } catch {}
+})();
+
+function randomTable(){
+  const n = TABLE_SIZES[rnd(TABLE_SIZES.length)];
+  return Array.from({length:n}, () => DISHES[rnd(DISHES.length)].id);
+}
+const rnd = n => Math.floor(Math.random() * n);
+const mmss = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+/* =========================================================
+   4. UI
+   ========================================================= */
+const $ = id => document.getElementById(id);
+function show(screen){ for (const el of document.querySelectorAll('.screen')) el.classList.toggle('on', el.id === screen);
+  document.querySelector('.app').classList.toggle('wide', screen === 'sRecipe');   // the 食譜本 uses the whole width
+  window.scrollTo(0, 0); }
+function toast(msg, ms = 1800, bad = false){ const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', bad); t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); }
+
+// tiny sound effects
+let actx;
+function beep(freq, dur = .12, type = 'sine', when = 0){
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = freq;
+    const t = actx.currentTime + when; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur); } catch {}
+}
+const sfx = { ok:() => beep(660, .1), place:() => beep(880, .05), bad:() => { beep(220, .18, 'square'); beep(160, .25, 'square', .12); },
+  ding:() => { beep(1320, .15); beep(1760, .2, 'sine', .15); },
+  bell:() => { beep(990, .25, 'triangle'); beep(1245, .35, 'triangle', .2); },
+  cash:() => { beep(880, .08); beep(1175, .12, 'sine', .08); beep(1568, .18, 'sine', .18); } };
+
+function updateHud(){
+  // state.money keeps its old name so saved scores still load; it is shown as points
+  $('money').textContent = `⭐ ${state.shift ? state.shift.money : state.money}`;
+  $('served').textContent = `🏆 ${state.best}`;
+  $('money').hidden = $('served').hidden = !!(state.shift && state.shift.practice);
+  $('trainProg').textContent = `已學會 ${DISHES.filter(d => state.seen.has(d.id)).length} / ${DISHES.length} 道`;
+  $('titleStats').textContent = state.served ? `總分 ${state.money} · 已出餐 ${state.served} 道${state.best ? ` · 5 分鐘最高 ${state.best} 分` : ''}` : '';
+}
+
+/* ---------- order bubble: one chip per dish of the table, tap to switch ---------- */
+function itemStatus(it){
+  if (it.status === 'cook') return '🔥 烤箱中';
+  const st = it.d.steps[it.step];
+  if (it.step && st.hint) return st.hint;
+  return it.step ? `製作中 ${it.step}/${it.d.steps.length}` : '未開始';
+}
+function chipKind(it){ return it.status === 'cook' ? 'cook' : it.step ? 'doing' : 'todo'; }
+function renderChips(){
+  const c = cur();
+  $('bubble').innerHTML = state.tables.map(t => {
+    const left = t.items.filter(x => x.status !== 'done');        // finished dishes are not shown again
+    if (!left.length) return '';
+    const fresh = t.items.every(x => x.status === 'prep' && !x.step);
+    return `<div class="trow${c && c.t === t ? ' cur' : ''}"><span class="tlabel">${t.no} 桌${fresh ? '<i>新點單</i>' : ''}</span>
+      <div class="chips">${left.map(it => `<button class="chip ${chipKind(it)}${it === c ? ' sel' : ''}" data-u="${it.uid}">
+        <b>${it.d.zh}</b><em class="st">${itemStatus(it)}</em></button>`).join('')}</div></div>`;
+  }).join('') || '<div class="say">等待客人中…</div>';
+  $('bubble').querySelector('.chip.sel')?.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+const updateChipStatus = renderChips;
+function renderCustomer(mood){ $('cust').innerHTML = customerSVG(cur().t.look, mood); }
+
+/* ---------- work board: the dish that is selected ---------- */
+function renderWork(animate){
+  const it = cur(), d = it.d, N = d.steps.length;
+  const w = $('dishWrap'), lab = $('ovenLabel');
+  w.classList.toggle('placing', !!it.slots);
+  w.classList.toggle('incook', it.status === 'cook');
+  $('dish').innerHTML = it.slots ? placingSVG(d, it.step, it.slots) : dishSVG(d, it.step, animate);
+  lab.classList.toggle('on', it.status === 'cook');
+  if (it.status === 'cook') lab.textContent = `🔥 ${COOK[it.cookId].label}中`;
+  $('stepBadge').textContent = it.status === 'done' ? '✅ 完成' : it.status === 'cook' ? '烤箱中…' : `步驟 ${it.step + 1}/${N}`;
+  $('gridHead').textContent = it.slots ? '👆 點餅皮上的虛線圈，一塊一塊放上去'
+    : it.status === 'prep' ? `製作中：${d.zh} · 選下一個食材 ↓` : state.shift && state.shift.practice ? '🔥 烤箱中…' : '點上方點單的其他菜繼續做';
+  if (state.shift && state.shift.practice === 'train') guide();
+}
+function setMsg(html){ $('lastMsg').innerHTML = html; }
+
+/* ---------- station ---------- */
+function cellHTML([id, rows]){
+  if (id === '-') return `<div class="cell empty">備用<br>配料</div>`;
+  const tall = rows === 2;
+  return `<button class="cell${tall ? ' tall' : ''}" data-id="${id}"${tall ? ' style="grid-row:span 2"' : ''}>${iconSVG(id)}<b>${ING[id].zh}</b></button>`;
+}
+function panelHTML(p){
+  if (p.type === 'oven') return `<div class="oven"><h4>🔥 輸送帶烤箱<span>上 2:30 · 下 5:30</span></h4>` +
+    ['ovenUp', 'ovenDown'].map(id => `<button class="lane" data-id="${id}" data-cook="${id}"><span class="tag">${id === 'ovenUp' ? '上' : '下'}</span>
+      <span class="txt"><b>${ING[id].zh}</b><br><small>${mmss(COOK[id].real)}</small></span><span class="arrow">進 ▶▶ 出</span></button>`).join('') + `</div>`;
+  if (p.type === 'ih') return `<div class="oven"><h4>♨️ IH 電磁爐<span>IH 4:30</span></h4>
+    <button class="lane ih" data-id="ih" data-cook="ih"><span class="tag">IH</span><span class="txt"><b>${ING.ih.zh}</b><br><small>4:30</small></span><span class="arrow">鍋子放中間</span></button></div>`;
+  if (p.type === 'pair') return `<div class="pair"><div>${p.left.map(panelHTML).join('')}</div><div class="rcol">${p.right.map(panelHTML).join('')}</div></div>`;
+  return `<div class="panel ${p.cls}"><h4>${p.title}<span>${p.zh}</span></h4>
+    <div class="cells" style="grid-template-columns:repeat(${p.cols},minmax(0,1fr))">${p.cells.map(cellHTML).join('')}</div></div>`;
+}
+function renderGrid(){
+  const st = cur().d.station;
+  if ($('grid').dataset.st !== st){ $('grid').innerHTML = STATIONS[st].map(panelHTML).join(''); $('grid').dataset.st = st; }
+  renderRides();
+}
+// Dishes riding through the ovens / sitting on the IH, with their timers.
+function renderRides(){
+  const now = Date.now(), items = allItems();
+  document.querySelectorAll('#grid [data-cook]').forEach(lane => {
+    const id = lane.dataset.cook, want = new Set();
+    items.forEach(it => {
+      if (it.status !== 'cook' || it.cookId !== id) return;
+      const i = String(it.uid); want.add(i);
+      let r = lane.querySelector(`.ride[data-i="${i}"]`);
+      if (!r){ r = document.createElement('div'); r.className = 'ride'; r.dataset.i = i;
+        r.innerHTML = dishSVG(it.d, it.step); lane.appendChild(r); }
+      const p = Math.min(1, (now - it.cookStart) / (it.cookEnd - it.cookStart));
+      r.style.left = id === 'ih' ? 'calc(50% - 28px)' : `calc(${p * 100}% - ${p * 56}px)`;
+    });
+    lane.classList.toggle('hot', want.size > 0);
+    lane.querySelectorAll('.ride').forEach(r => { if (!want.has(r.dataset.i)) r.remove(); });
+  });
+}
+
+/* ---------- table flow ---------- */
+function makeTable(ids){
+  const t = {no:++state.tableNo, look:{skin:rnd(SKIN.length), hair:rnd(HAIR.length), shirt:rnd(SHIRT.length), h:rnd(2)}};
+  t.items = sortByKind(ids).map(id => ({uid:++uid, t, d:freshDish(id), step:0, status:'prep', mistakes:0, slots:null}));
+  t.t0 = Date.now();
+  state.tables.push(t);
+  return t;
+}
+const freshDish = id => ({...DISH_BY_ID[id], steps:[...DISH_BY_ID[id].steps]});
+// Order the dishes of a table like the kitchen ticket: 焗烤 first (slowest oven), then pizza, then focaccia.
+const KIND_ORDER = {gratin:0, pizza:1, small:2, focaccia:3};
+const sortByKind = ids => [...ids].sort((a, b) => KIND_ORDER[DISH_BY_ID[a].base] - KIND_ORDER[DISH_BY_ID[b].base]);
+// Start selling: first table (practice from the menu = a table with just that dish).
+function startShift(ids, practice){
+  state.tables = []; state.modal = null; clearTimeout(tableTimer); tableTimer = null; state.cur = null;
+  // practice: false = selling, 'train' = 教學 (recipe shown + next ingredient lit), 'practice' = 練習 (no recipe)
+  state.shift = {practice:practice || false, end:Date.now() + REPORT_SEC * 1000, block:1, money:0, tables:0, dishes:0, mistakes:0};
+  document.querySelector('#sGame .scene').hidden = !!practice;
+  $('pbar').hidden = !practice;
+  $('ovEnd').classList.remove('on');
+  const t = makeTable(ids);
+  show('sGame'); $('grid').dataset.st = '';
+  $('btnTut').hidden = practice !== 'train';   // the animated tutorial only in 教學
+  selectItem(t.items[0]);
+  setMsg(ids.length > 1 ? `${t.no} 桌點了 <b>${ids.length} 道</b>，點上方點單的菜可以切換。` : '客人點餐了，按第一個食材！');
+  updateHud();
+}
+function addTable(){
+  if (state.tables.length >= MAX_TABLES || !state.shift || state.shift.practice) return;
+  const t = makeTable(randomTable());
+  sfx.bell(); toast(`🔔 ${t.no} 桌來了，點 ${t.items.length} 道`, 2200);
+  if (!cur() || cur().status !== 'prep') selectItem(t.items[0]); else renderChips();
+}
+// A new table comes in as soon as there is nothing left to prepare (all dishes are in the oven or done).
+let tableTimer = null;
+function maybeNewTable(){
+  if (state.shift && state.shift.practice) return;   // 教學 / 練習: one dish at a time
+  if (tableTimer || state.tables.length >= MAX_TABLES || allItems().some(x => x.status === 'prep')) return;
+  tableTimer = setTimeout(() => { tableTimer = null; if (!allItems().some(x => x.status === 'prep')) addTable(); }, 1500);
+}
+function selectItem(it){
+  const newCustomer = !cur() || cur().t !== it.t;
+  state.cur = it;
+  if (newCustomer){ const c = $('cust'); c.classList.remove('out', 'in'); void c.offsetWidth; c.classList.add('in'); }
+  renderCustomer('wait'); renderChips(); renderWork(false); renderGrid();
+  setMsg(it.status === 'cook' ? `這道在${COOK[it.cookId].label}，先做別的。`
+    : it.status === 'done' ? '這道已經完成。' : it.step ? `繼續做 ${it.t.no} 桌的 ${it.d.zh}，第 ${it.step + 1} 步。` : `開始做 ${it.t.no} 桌的 ${it.d.zh}。`);
+}
+// Next dish the player can work on: first the same table, then the other tables in order.
+function nextFree(){
+  const c = cur(), mine = c ? c.t.items : [];
+  return mine.find(x => x.status === 'prep' && x !== c) || allItems().find(x => x.status === 'prep' && x !== c) || null;
+}
+
+function onPick(id, btn){
+  const it = cur();
+  if (!it || state.modal) return;
+  clearGuide();
+  if (it.status === 'cook') return toast('這道在烤箱中，先點其他菜。');
+  if (it.status === 'done') return toast('這道已完成，點其他菜。');
+  if (it.slots) return toast('先把每一塊放到餅皮的虛線圈上');
+  const d = it.d;
+  if (d.steps[it.step].any && id !== d.steps[it.step].ing){   // any-order group: pull the picked step forward
+    for (let j = it.step + 1; j < d.steps.length && d.steps[j].any === d.steps[it.step].any; j++)
+      if (d.steps[j].ing === id){ [d.steps[it.step], d.steps[j]] = [d.steps[j], d.steps[it.step]]; break; }
+  }
+  const want = d.steps[it.step];
+  if (id === want.ing){
+    sfx.ok(); btn.classList.remove('good'); void btn.offsetWidth; btn.classList.add('good');
+    if (COOK[id]) return startCook(it, id);
+    if (want.pos){   // this topping has fixed places on the pizza: the player puts each piece
+      it.slots = new Set(); renderWork(false); renderChips();
+      setMsg(`<b>✓ ${ING[id].zh}</b> · ${want.note}<br>點餅皮放上去（0/${want.pos.length}）`);
+      return;
+    }
+    it.step++;
+    if (it.step >= d.steps.length) itemDone(it);
+    renderWork(true); updateChipStatus();
+    setMsg(`<b>✓ ${ING[id].zh}</b> · ${want.note}`);
+  } else {
+    // Wrong step: a small notice; the player only has to pick the right ingredient.
+    sfx.bad(); it.mistakes++;
+    btn.classList.remove('badb'); void btn.offsetWidth; btn.classList.add('badb');
+    renderCustomer('sad'); setTimeout(() => { if (cur() === it) renderCustomer('wait'); }, 1400);
+    const wrong = `第 ${it.step + 1} 步錯了：要 ${ING[want.ing].zh}，不是 ${ING[id].zh}`;
+    toast(`❌ ${wrong} · 請按正確的食材`, 2600, true);
+    setMsg(`<span class="err">❌ ${wrong}。</span>請重新按第 ${it.step + 1} 步的食材。`);
+    if (state.shift.practice === 'train') guide();
+  }
+}
+// Tap on the pizza while placing: the nearest empty spot gets a piece.
+function onPlace(e){
+  const it = cur(); if (!it || !it.slots || state.modal) return;
+  const svg = $('dish').querySelector('svg'), b = svg.getBoundingClientRect();
+  const x = (e.clientX - b.left) / b.width * 220 - 110, y = (e.clientY - b.top) / b.height * 220 - 110;
+  const st = it.d.steps[it.step], R = BASE_R[it.d.base];
+  let best = -1, bd = 1e9;
+  st.pos.forEach(([px, py], i) => { if (it.slots.has(i)) return; const dd = (px * R - x) ** 2 + (py * R - y) ** 2; if (dd < bd){ bd = dd; best = i; } });
+  if (best < 0) return;
+  it.slots.add(best); sfx.place();
+  if (it.slots.size < st.pos.length){
+    $('dish').innerHTML = placingSVG(it.d, it.step, it.slots);
+    setMsg(`<b>✓ ${ING[st.ing].zh}</b> · ${st.note}<br>已放 ${it.slots.size}/${st.pos.length}`);
+    return;
+  }
+  it.slots = null; it.step++;
+  if (it.step >= it.d.steps.length) itemDone(it);
+  renderWork(false); updateChipStatus();
+  setMsg(`<b>✓ ${ING[st.ing].zh} ${st.pos.length} 個都放好了</b>`);
+}
+function startCook(it, id){
+  const now = Date.now();
+  Object.assign(it, {status:'cook', cookId:id, cookStart:now, cookEnd:now + (state.shift.practice ? PRACTICE_COOK_MS : cookMs(id))});
+  renderRides();
+  const nx = nextFree();
+  if (nx){ selectItem(nx); setMsg(`<b>✓ ${it.d.zh} 已進${COOK[id].label}</b> · 接著做 ${nx.d.zh}`); }
+  else { renderWork(false); renderChips(); setMsg(`<b>✓ 已放進${COOK[id].label}</b>，等下一位客人。`); }
+  maybeNewTable();
+}
+function cookFinished(it){
+  const id = it.cookId;
+  Object.assign(it, {status:'prep', cookId:null}); it.step++;
+  sfx.ding();
+  const more = it.step < it.d.steps.length;
+  const hint = more && it.d.steps[it.step].hint;
+  const who = state.shift.practice ? it.d.zh : `${it.t.no} 桌 · ${it.d.zh}`;   // 教學 / 練習 have no tables
+  toast(hint ? `${who}：${hint}` : `${who}：${COOK[id].label}好了${more ? ' · 拿出來繼續做' : ''}`, hint ? 3200 : 1800);
+  if (!more) return itemDone(it, id);
+  if (cur() === it){ renderWork(true); setMsg(hint ? `<b>${hint}</b>` : `<b>✓ ${COOK[id].label}好了</b> · 接著做第 ${it.step + 1} 步`); }
+  else if (cur().status !== 'prep') selectItem(it);
+  renderChips();
+}
+function itemDone(it, cookId){
+  it.status = 'done';
+  if (it.d.after) setTimeout(() => toast(`${it.d.zh}：已自動淋蜂蜜 1 圈 🍯`), 600);
+  if (cur() === it){ renderWork(true); if (cookId) setMsg(`<b>✓ ${COOK[cookId].label}好了</b> · ${it.d.zh} 完成`); }
+  updateChipStatus();
+  if (it.t.items.every(x => x.status === 'done')) return setTimeout(() => serveTable(it.t), 700);
+  const nx = nextFree();
+  if (cur() === it && nx) setTimeout(() => { if (cur() === it) selectItem(nx); }, 900);
+  maybeNewTable();
+}
+// Every dish of the table is ready: bring them out together and get paid.
+function serveTable(t){
+  if (!state.tables.includes(t)) return;
+  if (state.shift.practice) return finishPractice(t);
+  const mistakes = t.items.reduce((a, x) => a + x.mistakes, 0);
+  const price = t.items.reduce((a, x) => a + x.d.price, 0), tip = mistakes ? 0 : Math.round(price * TIP_RATE);
+  state.money += price + tip; state.served += t.items.length;
+  Object.assign(state.shift, {money:state.shift.money + price + tip, tables:state.shift.tables + 1,
+    dishes:state.shift.dishes + t.items.length, mistakes:state.shift.mistakes + mistakes});
+  save(); updateHud();
+  sfx.cash();
+  if (cur().t === t) renderCustomer('happy');
+  const sh = state.shift, newRecord = !sh.practice && !sh.told && state.best > 0 && sh.money > state.best;
+  if (newRecord) sh.told = true;
+  toast(newRecord ? `🏆 新紀錄！${sh.money} 分` : `✅ ${t.no} 桌 ${t.items.length} 道到齊 · +${price + tip} 分${tip ? `（零失誤加 ${tip}）` : ''}`, 2800);
+  $('money').classList.remove('bump'); void $('money').offsetWidth; $('money').classList.add('bump');
+  setTimeout(() => {
+    state.tables = state.tables.filter(x => x !== t);
+    if (!state.tables.length) return addTable();
+    if (cur().t === t) selectItem(nextFree() || allItems()[0]); else renderChips();
+    maybeNewTable();
+  }, 900);
+}
+// Every 5 minutes: how many dishes came out, how many tables were served and how much was earned.
+// Play pauses while the report is open; dishes still being made count in the next 5 minutes.
+function showReport(){
+  const sh = state.shift; state.modal = 'end';
+  closeTutorial();
+  const left = allItems().filter(x => x.status !== 'done').length;
+  const record = sh.money > state.best; if (record) state.best = sh.money; save(); updateHud();
+  $('endTitle').textContent = `⏰ 5 分鐘結算（第 ${sh.block} 輪）`;
+  $('endStats').innerHTML = `<div class="wide">本輪分數<b>⭐ ${sh.money}</b>${record ? '🏆 新紀錄！' : `最高紀錄：${state.best} 分`}</div>
+    <div>出餐數<b>${sh.dishes}</b></div><div>接待桌數<b>${sh.tables}</b></div>
+    <div>按錯次數<b>${sh.mistakes}</b></div><div>製作中<b>${left}</b><small>算進下一輪</small></div>`;
+  sfx.bell(); $('ovEnd').classList.add('on');
+}
+// Keep selling: the tables stay, the counters start again for the next 5 minutes.
+function nextBlock(){
+  const sh = state.shift;
+  Object.assign(sh, {end:Date.now() + REPORT_SEC * 1000, block:sh.block + 1, money:0, tables:0, dishes:0, mistakes:0, told:false});
+  updateHud();
+  $('ovEnd').classList.remove('on'); state.modal = null; lastTick = Date.now();
+  if (!state.tables.length) addTable(); else maybeNewTable();
+}
+// Time stops while the tutorial is open or the player is on another screen (the ovens wait too).
+const isPaused = () => ['ovTut', 'ovEnd', 'ovDone', 'ovCard', 'ovTips'].some(id => $(id).classList.contains('on')) || !$('sGame').classList.contains('on');
+let lastTick = Date.now();
+function shiftTimers(dt){
+  for (const it of allItems()) if (it.status === 'cook'){ it.cookStart += dt; it.cookEnd += dt; }
+  if (state.shift) state.shift.end += dt;
+}
+function renderClock(now){
+  const sh = state.shift, c = $('clock');
+  if (!sh){ c.textContent = ''; return; }
+  if (sh.practice){ c.textContent = sh.practice === 'train' ? '📘 教學' : '📋 練習'; c.classList.remove('low'); return; }
+  const left = Math.max(0, (sh.end - now) / 1000);
+  c.textContent = `⏱ ${mmss(left)}`; c.title = '距離下次結算的時間'; c.classList.toggle('low', left <= 10);
+}
+// the game clock: checks every timer 5 times a second
+setInterval(() => {
+  const now = Date.now(), dt = now - lastTick; lastTick = now;
+  if (!state.tables.length || !cur() || !state.shift) return;
+  if (isPaused()) return shiftTimers(dt);
+  renderClock(now);
+  if (!state.shift.practice && now >= state.shift.end) return showReport();
+  for (const it of allItems()) if (it.status === 'cook' && now >= it.cookEnd) cookFinished(it);
+  if (!$('sGame').classList.contains('on')) return;
+  renderRides();
+}, 200);
+
+/* ---------- Tutorial (step-by-step animation, replay / skip) ---------- */
+const tut = {dish:null, k:0, playing:true, timer:null};
+
+/* ---------- 教學 (learn) and 練習 (practise): one dish at a time ---------- */
+let practiceChoice = '';     // '' = random dish in 練習
+function clearGuide(){ document.querySelectorAll('#grid .guide').forEach(b => b.classList.remove('guide')); }
+// Light up the next ingredient (and keep it on screen below the sticky header).
+function lightNext(){
+  clearGuide();
+  const it = cur(); if (!it || it.status !== 'prep' || it.slots) return;
+  const b = document.querySelector(`#grid [data-id="${it.d.steps[it.step].ing}"]`); if (!b) return;
+  b.classList.add('guide');
+  const top = document.querySelector('#sGame .stick').getBoundingClientRect().bottom, r = b.getBoundingClientRect();
+  if (r.top < top || r.bottom > innerHeight) window.scrollBy({top:r.top - top - 12, behavior:'smooth'});
+}
+function guide(){
+  const it = cur(); if (!it) return;
+  const box = $('trainCard');
+  box.innerHTML = recipeCard(it.d, {steps:it.d.steps, step:it.step, cooking:it.status === 'cook'});
+  const now = box.querySelector('li.now'); if (now) box.scrollTop = now.offsetTop - 60;
+  lightNext();
+}
+function setupBar(mode, id){
+  const L = bookOrder();
+  $('dishSel').innerHTML = (mode === 'practice' ? '<option value="">🎲 隨機出菜</option>' : '') +
+    L.map(d => `<option value="${d.id}">${state.seen.has(d.id) ? '✓ ' : ''}${d.zh}</option>`).join('');
+  $('dishSel').value = mode === 'practice' ? practiceChoice : id;
+  $('trainCard').hidden = mode !== 'train';
+  $('btnHint').hidden = $('btnCard').hidden = mode !== 'practice';
+}
+function startTrain(id){
+  const L = bookOrder();
+  id = id || (L.find(d => !state.seen.has(d.id)) || L[0]).id;
+  startShift([id], 'train'); setupBar('train', id); guide();
+  setMsg('📘 照上方食譜做，<b>亮黃燈</b>的就是下一個食材。');
+}
+function startPractice(id){
+  if (id === undefined) id = practiceChoice;
+  if (!id){ const prev = cur() && cur().d.id, L = DISHES.filter(d => d.id !== prev); id = L[rnd(L.length)].id; }
+  startShift([id], 'practice'); setupBar('practice', id);
+  setMsg(`📋 點單：<b>${DISH_BY_ID[id].zh}</b>。自己做做看，卡住可以按 💡 提示。`);
+}
+// The dish is finished: show how it went, with the recipe to check against.
+function finishPractice(t){
+  const it = t.items[0], d = DISH_BY_ID[it.d.id], sh = state.shift, secs = Math.round((Date.now() - t.t0) / 1000);
+  sfx.cash();
+  if (sh.practice === 'train'){
+    state.seen.add(d.id); save(); updateHud();
+    const L = bookOrder(), nx = L.find(x => !state.seen.has(x.id)) || L[(L.indexOf(d) + 1) % L.length];
+    $('doneTitle').textContent = `📘 教學完成：${d.zh}`;
+    $('doneSub').innerHTML = `記住了嗎？接下來不看食譜自己做一次。<br>已學會 ${DISHES.filter(x => state.seen.has(x.id)).length} / ${DISHES.length} 道`;
+    $('doneBtns').innerHTML = `<button class="big secondary" data-a="again">↺ 再學一次</button><button class="big secondary" data-a="next" data-id="${nx.id}">下一道：${nx.zh}</button><button class="big primary" data-a="test">不看食譜做一次 →</button>`;
+  } else {
+    $('doneTitle').textContent = it.mistakes || it.hints ? '✓ 出餐完成' : '🎉 完美出餐！';
+    $('doneSub').textContent = `${d.zh}｜用時 ${secs} 秒｜失誤 ${it.mistakes} 次${it.hints ? `｜提示 ${it.hints} 次` : ''}`;
+    $('doneBtns').innerHTML = `<button class="big secondary" data-a="redo">↺ 再做一次</button><button class="big primary" data-a="more">下一道 ▶</button>`;
+  }
+  $('doneCard').innerHTML = recipeCard(d);
+  $('doneBtns').dataset.id = d.id;
+  setTimeout(() => $('ovDone').classList.add('on'), 500);
+}
+function openTutorial(dish){
+  tut.dish = dish; tut.k = 0; tut.playing = true;
+  $('tutTitle').textContent = `🎬 ${dish.zh}`;
+  const inTable = $('sGame').classList.contains('on') && allItems().some(x => x.d.id === dish.id);
+  $('tutSkip').textContent = inTable ? '略過，自己做 ➜' : '做做看這道 ➜';
+  $('ovTut').classList.add('on');
+  tutShow(0);
+}
+function closeTutorial(){ clearTimeout(tut.timer); $('ovTut').classList.remove('on'); }
+function tutShow(k){
+  clearTimeout(tut.timer);
+  const d = tut.dish, N = d.steps.length;
+  tut.k = Math.max(0, Math.min(k, N));
+  $('tutDots').innerHTML = Array.from({length:N}, (_, i) => `<i class="${i < tut.k ? 'on' : ''}"></i>`).join('');
+  $('tutPlay').textContent = tut.playing ? '⏸' : '▶';
+  if (tut.k === 0){
+    $('tutDish').innerHTML = dishSVG(d, 0);
+    $('tutCap').innerHTML = `<div><div class="n">共 ${N} 步</div><div class="t">一步一步看怎麼做</div><div class="note">記住順序，等一下要自己按。</div></div>`;
+  } else {
+    const st = d.steps[tut.k - 1];
+    $('tutDish').innerHTML = dishSVG(d, tut.k - 1);
+    const fly = $('tutFly'); fly.innerHTML = iconSVG(st.ing); fly.classList.remove('go'); void fly.offsetWidth; fly.classList.add('go');
+    const kk = tut.k; setTimeout(() => { if (tut.dish === d && tut.k === kk) $('tutDish').innerHTML = dishSVG(d, kk, true); }, 520);
+    $('tutCap').innerHTML = `${iconSVG(st.ing)}<div><div class="n">步驟 ${tut.k}/${N}</div><div class="t">${ING[st.ing].zh}</div><div class="note">${st.note}${st.pos ? ' · 👆 自己把每一塊放到虛線圈' : ''}</div></div>`;
+  }
+  if (tut.k === N){
+    tut.playing = false; $('tutPlay').textContent = '▶';
+    return;
+  }
+  if (tut.playing) tut.timer = setTimeout(() => tutShow(tut.k + 1), tut.k === 0 ? 1400 : TUT_STEP_MS);
+}
+
+/* ---------- 食譜: every dish with all its steps ---------- */
+const KIND_TAG = {pizza:'披薩', small:'小披薩', focaccia:'佛卡', gratin:'焗烤'};
+const TOOL_IDS = new Set(['tray', 'score']);          // tools: no amount tag
+// live = {steps, step, cooking}: the card shown during 教學, with done steps crossed out and the next one lit.
+function recipeCard(d, live){
+  const steps = live ? live.steps : d.steps;
+  const ovens = steps.filter(st => COOK[st.ing]), last = ovens[ovens.length - 1];
+  const rows = steps.map((st, i) => {
+    const cls = !live ? '' : i < live.step ? 'done' : i === live.step ? 'now' : '';
+    if (COOK[st.ing]) return (st === last && !live) ? '' : `<li class="ract ${cls}">🔥 ${ING[st.ing].zh} ${mmss(COOK[st.ing].real)}${i === live?.step && live.cooking ? ' · 烤箱中…' : ''}</li>`;
+    const tag = TOOL_IDS.has(st.ing) ? '' : (st.pos || st.n > 1) ? '<span class="tag cnt">👆點數</span>' : '<span class="tag fix">⚡定量</span>';
+    // the book shows only the amount; the 教學 card shows the how-to on the current step
+    const parts = st.note.split(' · ');
+    let k = 1; while (k < parts.length && /^[\d½]/.test(parts[k])) k++;   // keep weights like "110g" with the amount
+    const amount = parts.slice(0, k).join('・'), how = parts.slice(k);
+    return `<li class="${cls}"><span>${ING[st.ing].zh}${tag}</span><span>${amount}${cls === 'now' && how.length ? `<small class="how">${how.join('・')}</small>` : ''}</span></li>`;
+  }).join('');
+  const kind = d.id.endsWith('_2X') ? '雙倍起司' : KIND_TAG[d.base];
+  const foot = `${ING[last.ing].zh}：${mmss(COOK[last.ing].real)}${ovens.length > 1 ? '（第2次）' : ''}<br>${d.after ? '出爐後淋蜂蜜 1 圈（自動）' : d.base === 'gratin' ? '焗烤盤' : '鐵網'}`;
+  return `<div class="recipe"><div class="rh"><span>${d.zh}</span><small>${kind}</small></div><ol>${rows}</ol><div class="rf">${foot}</div></div>`;
+}
+const bookOrder = () => [...DISHES].sort((a, b) => KIND_ORDER[a.base] - KIND_ORDER[b.base]);
+function renderRecipes(){
+  let html = '', group = '';
+  for (const d of bookOrder()){
+    if (d.group !== group){ group = d.group; html += `<h3>${group}</h3>`; }
+    html += recipeCard(d);
+  }
+  $('recipeList').innerHTML = html;
+}
+let recipeFrom = 'sTitle';
+function openRecipes(){
+  recipeFrom = $('sGame').classList.contains('on') ? 'sGame' : 'sTitle';
+  if (!$('recipeList').innerHTML) renderRecipes();
+  show('sRecipe');
+}
+
+/* ---------- events ---------- */
+$('grid').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) onPick(b.dataset.id, b); });
+$('dishWrap').addEventListener('click', onPlace);
+$('bubble').addEventListener('click', e => { const c = e.target.closest('.chip'); const it = c && allItems().find(x => x.uid === +c.dataset.u); if (it && !state.modal) selectItem(it); });
+$('btnStart').onclick = () => $('ovTips').classList.add('on');   // read the tips first
+$('tipsBack').onclick = () => $('ovTips').classList.remove('on');
+$('tipsGo').onclick = () => { $('ovTips').classList.remove('on'); startShift(randomTable()); };
+$('btnTrain').onclick = () => startTrain();
+$('btnPractice').onclick = () => startPractice();
+$('dishSel').onchange = e => { if (state.shift.practice === 'train') startTrain(e.target.value); else { practiceChoice = e.target.value; startPractice(); } };
+$('btnHint').onclick = () => { const it = cur(); if (it && it.status === 'prep' && !it.slots){ it.hints = (it.hints || 0) + 1; lightNext(); const st = it.d.steps[it.step]; setMsg(`💡 第 ${it.step + 1} 步：<b>${ING[st.ing].zh}</b>`); } };
+$('btnCard').onclick = () => { $('cardBody').innerHTML = recipeCard(DISH_BY_ID[cur().d.id]); $('ovCard').classList.add('on'); };
+$('cardClose').onclick = () => $('ovCard').classList.remove('on');
+$('doneBtns').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = $('doneBtns').dataset.id; $('ovDone').classList.remove('on');
+  ({again:() => startTrain(id), next:() => startTrain(b.dataset.id), test:() => startPractice(id),
+    redo:() => startPractice(id), more:() => startPractice()})[b.dataset.a]();
+};
+$('btnRecipe').onclick = $('btnMenu2').onclick = openRecipes;
+$('btnRecipeBack').onclick = () => show(recipeFrom);
+$('btnHome').onclick = () => { show('sTitle'); updateHud(); };
+$('btnTut').onclick = () => openTutorial(cur().d);
+$('tutClose').onclick = closeTutorial;
+$('endAgain').onclick = nextBlock;
+$('endHome').onclick = () => { $('ovEnd').classList.remove('on'); state.modal = null; state.tables = []; state.cur = null; state.shift = null; show('sTitle'); updateHud(); };
+$('tutSkip').onclick = () => {
+  const d = tut.dish; closeTutorial();
+  const inTable = $('sGame').classList.contains('on') && allItems().some(x => x.d.id === d.id);
+  if (!inTable) startPractice(d.id);
+};
+$('tutRe').onclick = () => { tut.playing = true; tutShow(0); };
+$('tutPrev').onclick = () => { tut.playing = false; tutShow(tut.k - 1); };
+$('tutNext').onclick = () => { tut.playing = false; tutShow(tut.k + 1); };
+$('tutPlay').onclick = () => { tut.playing = !tut.playing; if (tut.playing && tut.k >= tut.dish.steps.length) tut.k = 0; tutShow(tut.k); };
+
+// title picture
+$('heroPic').innerHTML = dishSVG(DISH_BY_ID.P_MARG, DISH_BY_ID.P_MARG.steps.length);
+updateHud();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
